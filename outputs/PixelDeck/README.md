@@ -9,3 +9,5 @@ Fresh device, service and script favorites are empty. Existing installations ret
 Routine controls include audio default switching, Discord accessibility actions, normal start/stop for favorite services/apps, explicit scripts, monitor layouts, weather, clocks and media controls. Main/All layouts use three Escape taps within ten seconds for a silent restore. Screens Off and Wallpaper Engine recovery are described in the repository README and Saver source.
 
 Pixel rendering uses whole-pixel geometry, nearest-neighbor sprite cache assets and optional application-scoped native Rainmeter DPI rendering. Text, borders, themes, sizing, separators, docking and hover chrome share suite controllers.
+
+Changing crisp rendering uses a short-lived, windowless restart helper launched by Rainmeter directly. It survives the RunCommand job being closed and clears the inherited compatibility environment so the new Rainmeter process uses its saved rendering setting. Build and update both PixelDeck.exe and PixelDeck.Restart.exe together.
