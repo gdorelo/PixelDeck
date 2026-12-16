@@ -1,4 +1,4 @@
-local SKIN,suite,embedded,lastX,lastY,hovered,dragging,docked
+local SKIN,suite,embedded,lastX,lastY,hovered,dragging,docked,lastAppearance
 local separator
 local function chrome()
     if separator then separator:Update(suite.read().Separators,198,hovered or dragging) end
@@ -47,6 +47,10 @@ function Placed()
 end
 function Update()
     local state=suite.read()
+    local appearance=tostring(state.NoBackground)..':'..suite.opacity(state)
+    if appearance~=lastAppearance then
+        lastAppearance=appearance;SKIN:Bang('!CommandMeasure','Widget','Appearance()')
+    end
     if separator then separator:Update(state.Separators,198,hovered or dragging) end
     if state.ScreenModesDocked~=docked then Sync() end
     if not embedded and state.ScreenModesDocked==0 then local x,y=SKIN:GetX(),SKIN:GetY();if x~=lastX or y~=lastY then lastX=x;lastY=y;suite.write('ScreenModesX',x);suite.write('ScreenModesY',y) end end

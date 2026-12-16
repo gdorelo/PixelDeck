@@ -26,7 +26,9 @@ local function background()
     local text=file:read('*a'):gsub('%z','');file:close()
     return text:match('NoBackground=(%d+)')=='1',math.max(0,math.min(100,tonumber(text:match('BackgroundOpacity=(%d+)')) or 86))
 end
-local function paintPalette()
+local function paintPalette(transparent,opacity)
+    if transparent==nil then transparent,opacity=background() end
+    lastBackground,lastOpacity=transparent,opacity
     palette=catalog[themeId] or catalog['space-moss']
     for _,name in ipairs({'AutoLabel','Delay','MinusLabel','PlusLabel'}) do SKIN:Bang('!SetOption',name,'FontColor',palette.text) end
     SKIN:Bang('!SetOption','DelayLabel','FontColor',palette.muted)
@@ -39,7 +41,6 @@ local function paintPalette()
         SKIN:Bang('!SetOption',choice..'Icon','ImageTint',(active and palette.accent or palette.muted)..',255')
     end
     SKIN:Bang('!SetOption','StartIcon','ImageTint',palette.accent..',255')
-    local _,opacity=background()
     SKIN:Bang('!SetOption','Panel','Shape',lastBackground and 'Rectangle 0,0,324,198 | Fill Color 0,0,0,1 | StrokeWidth 0' or 'Rectangle 0,0,324,198 | Fill Color '..palette.panel..','..math.floor(255*(opacity or 86)/100+.5)..' | StrokeWidth 1 | Stroke Color '..palette.border..',190')
     for name in pairs(sizes) do Hover(name,hovered[name] and 1 or 0) end
 end
@@ -55,7 +56,13 @@ function Initialize()
     SKIN:Bang('!Draggable',0);SKIN:Bang('!SnapEdges',0)
     catalog=dofile(SKIN:GetVariable('SKINSPATH')..'PixelDeckSaver\\@Resources\\Themes.lua')
     palette=catalog[themeId]
-    lastBackground=background()
+    lastBackground,lastOpacity=background()
+end
+function Appearance()
+    local transparent,opacity=background()
+    if transparent==lastBackground and opacity==lastOpacity then return end
+    paintPalette(transparent,opacity)
+    SKIN:Bang('!UpdateMeter','*');SKIN:Bang('!Redraw')
 end
 function Ready()
     paintPalette();Read()
@@ -166,7 +173,4 @@ function Update()
     if followup and ticks>=followup then followup=nil;Read() end
     if launchPending then Read() end
     if ticks%5==0 then Read() end
-    if ticks%5~=0 then return end
-    local transparent,opacity=background()
-    if transparent~=lastBackground or opacity~=lastOpacity then lastBackground=transparent;lastOpacity=opacity;paintPalette();SKIN:Bang('!UpdateMeter','*');SKIN:Bang('!Redraw') end
 end

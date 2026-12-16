@@ -11,7 +11,12 @@ function S.dockId(config) return config=='PixelDeck' and 1 or tonumber(config:ma
 function S.owner(name,state) return math.max(1,math.min(4,(state or S.read())[name..'Dock'] or 1)) end
 function S.owns(name,id,state) state=state or S.read();return state[name..'Docked']==1 and S.owner(name,state)==id end
 function S.height(name,state) state=state or S.read();return state[name..'Height'] or S.heights[name] end
-function S.reflow() for id=1,4 do if S.isActive(S.dockConfig(id)) then SKIN:Bang('!CommandMeasure','Dashboard','Reflow()',S.dockConfig(id)) end end end
+function S.reflow()
+    for id=1,4 do if S.isActive(S.dockConfig(id)) then SKIN:Bang('!CommandMeasure','Dashboard','Reflow()',S.dockConfig(id)) end end
+    for _,name in ipairs(S.names) do
+        if S.isActive(S.config(name)) then SKIN:Bang('!CommandMeasure',name=='ScreenModes' and 'Widget' or 'Module','Appearance()',S.config(name)) end
+    end
+end
 function S.assign(name,id)
     if not S.heights[name] then return end
     id=tonumber(id) or 0;local state=S.read()

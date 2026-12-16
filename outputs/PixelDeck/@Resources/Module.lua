@@ -194,6 +194,7 @@ local function appearance(state)
         SKIN:Bang('!UpdateMeter','ModuleBackground');SKIN:Bang('!Redraw')
     end
 end
+function Appearance() appearance(suite.read()) end
 local function style()
     option('PopToggle','Text',docked==1 and '[>]' or '[<]')
     option('PopHit','ToolTipText',docked==1 and 'Click to float this widget. Right-click to choose another dock or change its order.' or ('Click to return to Dock '..suite.owner(name)..'. Right-click to choose a dock.'))
