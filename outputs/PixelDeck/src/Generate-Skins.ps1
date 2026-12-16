@@ -66,7 +66,7 @@ function Save-Skin([string]$path,[string]$text) {
         $text=[regex]::Replace($text,'(?ms)^\[(ModuleTitle|InputHeading)\]\r?\n(.*?)(?=^\[|\z)',{param($m)
             $body=[regex]::Replace($m.Groups[2].Value,'(?m)^FontColor=.*$','FontColor=132,137,144,255');return '['+$m.Groups[1].Value+"]`n"+$body.TrimEnd()+"`nHidden=1`n`n"
         })
-        $text=$text.Replace('Version=0.8.0','Version=0.18.0')
+        $text=$text.Replace('Version=0.8.0','Version=0.18.1')
         if($text -match '(?m)^ModuleName=(Discord|Audio|Services|Actions|Clock|Weather|NowPlaying|System)\r?$'){
             $text=[regex]::Replace($text,'(?ms)^\[WidgetMenuHit\]\r?\n(.*?)(?=^\[|\z)',{param($m) '[WidgetMenuHit]'+"`n"+[regex]::Replace($m.Groups[1].Value,'(?m)^LeftMouseUpAction=.*$','LeftMouseUpAction=[!CommandMeasure Module "DockMenu()"]')})
             $text=[regex]::Replace($text,'(?ms)^\[PopHit\]\r?\n(.*?)(?=^\[|\z)',{param($m) '[PopHit]'+"`n"+$m.Groups[1].Value.TrimEnd()+"`nRightMouseUpAction=[!CommandMeasure Module `"DockMenu()`"]`n`n"})

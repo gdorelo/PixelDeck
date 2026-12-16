@@ -140,7 +140,9 @@ internal static partial class Program {
                 else if(kind=="alignment") {
                     int size=CurrentUiSize();add("SIZE 75%","ui-size 75",size==75);add("SIZE 100%","ui-size 100",size==100);add("SIZE 125%","ui-size 125",size==125);
                     add("AUTO FIT ON 1080P","ui-fit "+(CurrentAutoFit()?"off":"on"),CurrentAutoFit());menu.Items.Add(new ToolStripSeparator());
-                    bool crisp=GetAwarenessFromDpiAwarenessContext(RainmeterDpiContext())==2;add("CRISP PIXEL RENDERING","crisp "+(crisp?"disable":"enable"),crisp);if(crisp&&!File.Exists(CrispStateFile))menu.Items[menu.Items.Count-1].Enabled=false;menu.Items.Add(new ToolStripSeparator());
+                    bool crisp=GetAwarenessFromDpiAwarenessContext(RainmeterDpiContext())==2;
+                    add("CRISP PIXEL RENDERING","crisp "+(crisp?"disable":"enable"),crisp);
+                    menu.Items.Add(new ToolStripSeparator());
                     var saved=Json.Deserialize<Dictionary<string,object>>(File.ReadAllText(Path.Combine(Path.GetDirectoryName(SaverApp),"Settings.json")));
                     object value;string alignment=saved.TryGetValue("Alignment",out value)?Convert.ToString(value):"left";
                     add("LEFT","alignment left",alignment=="left");add("CENTER","alignment center",alignment=="center");add("RIGHT","alignment right",alignment=="right");

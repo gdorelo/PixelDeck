@@ -1,4 +1,4 @@
-param([Nullable[int]]$X,[Nullable[int]]$Y)
+param([Nullable[int]]$X,[Nullable[int]]$Y,[switch]$Crisp)
 $ErrorActionPreference='Stop'
 $rainmeterProcess=Get-Process -Name Rainmeter -ErrorAction Stop | Select-Object -First 1
 $rainmeterExe=$rainmeterProcess.Path
@@ -122,4 +122,10 @@ if (-not (Test-Path -LiteralPath $workProfile)) { & (Join-Path $targetResources 
 & $rainmeterExe '!ActivateConfig' 'PixelDeck' 'PixelDeck.ini'
 Start-Sleep -Milliseconds 400
 & $rainmeterExe '!Move' ([string]$X) ([string]$Y) 'PixelDeck'
+if(-not $PSBoundParameters.ContainsKey('Crisp') -or $Crisp) {
+    # Run from the installer so we can wait for the saved mode and the restored dock.
+    $renderingAction=if($Crisp){'install-enable'}else{'default'}
+    & (Join-Path $targetResources 'PixelDeck.exe') 'crisp' $renderingAction
+    if($LASTEXITCODE -ne 0){Write-Warning 'Pixel Deck installed, but the rendering change could not finish. Check Aa > Crisp Pixel Rendering to retry.'}
+}
 Write-Output ('Installed PixelDeck at '+$skinRoot)

@@ -69,7 +69,16 @@ internal static partial class Program {
             string cmd=args[0];
             if(cmd=="status") Status();
             else if(cmd=="status-idle") {try{PixelDeckShared.AutomaticIdle.Check(SaverApp);}catch(Exception e){Say("idle-error",e.Message);}Status();}
-            else if(cmd=="crisp" && args.Length==2){if(args[1]=="enable")SwitchCrisp(true);else if(args[1]=="disable")SwitchCrisp(false);else if(args[1]=="prepare")PreparePixelImages();else throw new ArgumentException("Choose crisp enable, disable or prepare.");}
+            else if(cmd=="crisp" && args.Length==2){
+                switch(args[1]){
+                    case "enable": SwitchCrisp(true); break;
+                    case "disable": SwitchCrisp(false); break;
+                    case "prepare": PreparePixelImages(); break;
+                    case "default": ApplyCrispRendering(true,true); break;
+                    case "install-enable": ApplyCrispRendering(true,false); break;
+                    default: throw new ArgumentException("Choose crisp enable, disable, prepare or default.");
+                }
+            }
             else if(cmd=="clock") PixelDeckShared.WorldClocks.Packet();
             else if(cmd=="spotify") {var p=Process.GetProcessesByName("Spotify").FirstOrDefault(x=>x.MainWindowHandle!=IntPtr.Zero);if(p!=null){Native.ShowWindow(p.MainWindowHandle,9);Native.SetForegroundWindow(p.MainWindowHandle);p.Dispose();}else Process.Start(new ProcessStartInfo("spotify:"){UseShellExecute=true});}
             else if(cmd=="task-manager") Process.Start(new ProcessStartInfo("taskmgr.exe"){UseShellExecute=true});

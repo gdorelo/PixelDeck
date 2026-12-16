@@ -1,6 +1,6 @@
 # Pixel Deck
 
-A pixel-art Rainmeter control deck and multi-monitor screensaver for Windows. Core **0.18.0**, Saver **2.1.0**.
+A pixel-art Rainmeter control deck and multi-monitor screensaver for Windows. Core **0.18.1**, Saver **2.1.0**.
 
 Pixel Deck puts everyday controls into compact widgets that can live in up to four resizable docks or float independently. Themes, sizing, alignment, panel opacity and hover controls follow the suite across modes.
 
@@ -41,7 +41,7 @@ After a complete local build, make an installer folder and ZIP:
 .\packaging\Build-Share.ps1 -Stage 'C:\PixelDeck-build\stage' -Archive 'C:\PixelDeck-build\PixelDeck.zip'
 ```
 
-Use new paths for staging and the archive. Extract the ZIP, start Rainmeter and run **Setup.cmd**. The package's [START-HERE guide](packaging/START-HERE.md) and [agent setup instructions](packaging/AGENTS.md) walk through installation and configuration. The dock gear > **Personal setup** offers the same choices for ongoing edits. Updates preserve existing preferences.
+Use new paths for staging and the archive. Extract the ZIP, start Rainmeter and run **Setup.cmd**. The package's [START-HERE guide](packaging/START-HERE.md) and [agent setup instructions](packaging/AGENTS.md) walk through installation and configuration. The dock gear > **Personal setup** offers the same choices for ongoing edits. Crisp Pixel Rendering defaults to on. Updates keep a saved opt-out, and the Aa menu can change the setting later.
 
 WebNowPlaying needs a compatible browser extension or Spotify adapter, configured separately. Discord Disconnect requires its one-time keybind setup. Services may require normal Windows administrator approval. Adding a favorite does not execute it.
 

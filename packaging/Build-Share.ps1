@@ -2,6 +2,10 @@ param([Parameter(Mandatory=$true)][string]$Stage,[Parameter(Mandatory=$true)][st
 $ErrorActionPreference='Stop'
 if(Test-Path -LiteralPath $Stage){throw 'Choose a new, empty task-owned staging path.'}
 $project=Split-Path $PSScriptRoot
+$coreResources=Join-Path $project 'outputs/PixelDeck/@Resources'
+foreach($name in @('PixelDeck.exe','PixelDeck.Restart.exe')){
+    if(-not(Test-Path -LiteralPath (Join-Path $coreResources $name) -PathType Leaf)){throw 'Build Pixel Deck Core before packaging its installer.'}
+}
 New-Item -ItemType Directory -Path $Stage | Out-Null
 $stageRoot=(Resolve-Path -LiteralPath $Stage).Path
 $root=Join-Path $stageRoot 'PixelDeck';New-Item -ItemType Directory -Path $root | Out-Null
