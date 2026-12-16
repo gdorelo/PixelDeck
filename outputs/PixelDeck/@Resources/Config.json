@@ -1,0 +1,15 @@
+{
+  "scripts": [],
+  "services": [],
+  "switchInputCommunications": true,
+  "outputs": [],
+  "storageDrives": [
+    "C",
+    "D"
+  ],
+  "switchCommunications": false,
+  "discordPath": null,
+  "inputs": [],
+  "discordDisconnectConfigured": false,
+  "schemaVersion": 3
+}

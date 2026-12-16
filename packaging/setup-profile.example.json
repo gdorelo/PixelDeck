@@ -1,0 +1,25 @@
+{
+  "config": {
+    "schemaVersion": 3,
+    "switchCommunications": false,
+    "switchInputCommunications": true,
+    "storageDrives": ["C", ""],
+    "discordPath": null,
+    "discordDisconnectConfigured": false,
+    "outputs": [],
+    "inputs": [],
+    "services": [],
+    "scripts": []
+  },
+  "preferences": {
+    "Theme": "space-moss",
+    "Alignment": "center",
+    "UiSize": 100,
+    "AutoFit1080": true,
+    "Mode": "cover",
+    "Coverage": "all"
+  },
+  "backgroundOpacity": 75,
+  "backgrounds": true,
+  "automatic": false
+}

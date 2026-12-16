@@ -1,0 +1,15 @@
+param([string]$Destination = $PSScriptRoot)
+$ErrorActionPreference = 'Stop'
+$compiler = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+if (-not (Test-Path -LiteralPath $compiler)) { throw 'The Windows .NET Framework C# compiler is required.' }
+$resourceRoot = Join-Path $Destination '@Resources'
+New-Item -ItemType Directory -Path $resourceRoot -Force | Out-Null
+$sources=@(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'src') -Filter '*.cs' -File | Select-Object -ExpandProperty FullName)
+$wpf=Join-Path (Split-Path $compiler) 'WPF'
+$automationReferences=@('UIAutomationClient.dll','UIAutomationTypes.dll','WindowsBase.dll') | ForEach-Object { '/reference:'+(Join-Path $wpf $_) }
+& $compiler /nologo /optimize+ /target:exe /platform:x64 '/reference:System.Web.Extensions.dll' '/reference:System.ServiceProcess.dll' '/reference:System.Windows.Forms.dll' '/reference:System.Drawing.dll' $automationReferences ('/out:' + (Join-Path $resourceRoot 'PixelDeck.exe')) $sources
+if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
+& (Join-Path $resourceRoot 'PixelDeck.exe') 'export-text-ink' (Join-Path $resourceRoot 'TextInk.lua')
+if ($LASTEXITCODE -ne 0) { throw 'Font metrics generation failed.' }
+& (Join-Path $PSScriptRoot 'src\Generate-Skins.ps1')
+& (Join-Path $PSScriptRoot 'src\Generate-Icons.ps1') -Resources $resourceRoot

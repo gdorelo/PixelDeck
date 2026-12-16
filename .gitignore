@@ -1,0 +1,40 @@
+# Private workstation context and task evidence.
+/AGENTS.md
+/work/
+
+# Compiled local builds and delivery archives.
+/outputs/PixelDeck/@Resources/PixelDeck.exe
+/outputs/PixelDeck/@Resources/TextInk.lua
+/outputs/PixelDeckSaver/PixelDeckSaver.exe
+/outputs/PixelDeckSaver/PixelDeckSaver.scr
+/outputs/PixelDeck-*.zip
+/packaging/dependencies/AppVolume-1.2.3.zip
+
+# User-supplied assets with unverified redistribution terms.
+/outputs/PixelDeck/@Resources/Fonts/
+/outputs/PixelDeckSaver/rainmeter/@Resources/Fonts/
+/outputs/PixelDeck/@Resources/Icons/broadcast.png
+/outputs/PixelDeck/@Resources/Icons/database.png
+/outputs/PixelDeck/@Resources/Icons/deafen.png
+/outputs/PixelDeck/@Resources/Icons/discord.png
+/outputs/PixelDeck/@Resources/Icons/game.png
+/outputs/PixelDeck/@Resources/Icons/microphone.png
+/outputs/PixelDeck/@Resources/Icons/monitor.png
+/outputs/PixelDeck/@Resources/Icons/network.png
+/outputs/PixelDeck/@Resources/Icons/plex.png
+/outputs/PixelDeck/@Resources/Icons/script.png
+/outputs/PixelDeck/@Resources/Icons/scripts.png
+/outputs/PixelDeck/@Resources/Icons/server.png
+/outputs/PixelDeck/@Resources/Icons/work.png
+
+# Runtime state must stay on the user's PC.
+Status.cache
+Settings.json
+Cities.json
+Weather.json
+Clock.json
+UiScaleMap.inc
+CrispRendering.json
+work-displays.json
+WeatherCache/
+PixelCache/

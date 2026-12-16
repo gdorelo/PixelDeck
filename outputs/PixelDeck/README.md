@@ -1,0 +1,11 @@
+# Pixel Deck Core
+
+Version0.18.0. See the repository README for build and asset requirements, and packaging/START-HERE.md for installation and personal setup.
+
+This folder contains the C# helper, Rainmeter skins, Lua controllers, original pixel glyph generators and monitor/script launchers. Rebuild Saver before Core. The top-level Build.ps1 handles this order without installing anything.
+
+Fresh device, service and script favorites are empty. Existing installations retain their own choices. Configure favorites and appearance from a dock gear > Personal setup. Imported legacy icon/font assets and compiled helpers are excluded from the public repository.
+
+Routine controls include audio default switching, Discord accessibility actions, normal start/stop for favorite services/apps, explicit scripts, monitor layouts, weather, clocks and media controls. Main/All layouts use three Escape taps within ten seconds for a silent restore. Screens Off and Wallpaper Engine recovery are described in the repository README and Saver source.
+
+Pixel rendering uses whole-pixel geometry, nearest-neighbor sprite cache assets and optional application-scoped native Rainmeter DPI rendering. Text, borders, themes, sizing, separators, docking and hover chrome share suite controllers.
