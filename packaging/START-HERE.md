@@ -6,7 +6,7 @@ Extract this whole ZIP to a local folder. Install and start **64-bit Rainmeter4.
 
 The Personal setup window walks through outputs, inputs, services/apps, weather cities, world clocks, scripts, storage drives, appearance and automatic screensaver choices. Favorites start empty. London is only a weather placeholder. Adding a service or script never runs it. Existing Pixel Deck preferences are preserved during installation.
 
-You can return to **dock gear > Personal setup** at any time. Audio and services also have their own dots menus; Weather has hover arrows and an add-city control. Clock dots > Add / edit time zones accepts any Windows time zone, up to six secondary clocks. System dots selects storage drives. The palette icon offers eight themes; background icon > Solidity accepts0–100%. Aa controls75/100/125 sizing, monitor fitting, alignment and reversible crisp rendering. Crisp rendering changes the Rainmeter application's per-user DPI mode and restarts Rainmeter; other skins share that application setting.
+You can return to **dock gear > Personal setup** at any time. Audio and services also have their own dots menus; Weather has hover arrows and an add-city control. Clock dots > Add / edit time zones accepts any Windows time zone, up to six secondary clocks. System dots selects storage drives. The palette icon offers eight themes; background icon > Solidity accepts0–100%. Aa controls75/100/125 sizing, monitor fitting, alignment and Crisp Pixel Rendering. Crisp rendering defaults to on. Setup restarts Rainmeter only when it needs to switch modes, and any saved opt-out is kept on update. The Aa toggle affects Rainmeter for the current Windows user, including other skins.
 
 ## Install with Codex or ChatGPT
 
@@ -32,6 +32,6 @@ Main and All monitor-layout buttons save/restore this PC's own layout. Three sep
 
 ## Your data and updates
 
-Your favorites/layout live in the installed skin's @Resources/Config.json and Layout.inc. Weather/saver choices live in %LOCALAPPDATA%/PixelDeckSaver; clocks and rendering state live in %LOCALAPPDATA%/PixelDeck. None of the sender's devices, services, monitor identities, personal cities, accounts or cache files are in this package. Keep CrispRendering.json if you enable native rendering so the original setting can be restored.
+Your favorites/layout live in the installed skin's @Resources/Config.json and Layout.inc. Weather/saver choices live in %LOCALAPPDATA%/PixelDeckSaver; clocks and rendering state live in %LOCALAPPDATA%/PixelDeck. None of the sender's devices, services, monitor identities, personal cities, accounts or cache files are in this package. Keep CrispRendering.json if it exists so Pixel Deck can restore the original Rainmeter DPI setting.
 
 The package includes PixelDeck and PixelDeckSaver source and their Build.ps1 scripts for agent customization. Rebuild Saver first, then Core. Preserve your local configuration when updating. Windows-only; no macOS/Linux installer is supplied.

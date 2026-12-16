@@ -12,18 +12,20 @@ $settingsRoot=Split-Path $settings
 $skinRoot=Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Rainmeter/Skins'
 if(Test-Path -LiteralPath $settings){$skinMatch=[regex]::Match([IO.File]::ReadAllText($settings),'(?mi)^SkinPath=(.+)$');if($skinMatch.Success){$skinRoot=[Environment]::ExpandEnvironmentVariables($skinMatch.Groups[1].Value.Trim())}}
 $target=Join-Path $skinRoot 'PixelDeck'
-$plan=[pscustomobject]@{Rainmeter=$rainExe;SkinRoot=$skinRoot;InstallTo=$target;Companion=(Join-Path $env:LOCALAPPDATA 'PixelDeckSaver');KeepExistingPreferences=(Test-Path -LiteralPath (Join-Path $target '@Resources/Config.json'));Plugins=@('AppVolume.dll','WebNowPlaying.dll');Profile=$Profile;OpenWizard=(-not $NoWizard)}
+$coreOptions=@{}
+if($PSBoundParameters.ContainsKey('Crisp')){$coreOptions.Crisp=[bool]$Crisp}
+$renderingPlan=if(-not $coreOptions.ContainsKey('Crisp')){'Enable by default and keep a saved opt-out'}elseif($Crisp){'Enable'}else{'Leave current mode'}
+$plan=[pscustomobject]@{Rainmeter=$rainExe;SkinRoot=$skinRoot;InstallTo=$target;Companion=(Join-Path $env:LOCALAPPDATA 'PixelDeckSaver');KeepExistingPreferences=(Test-Path -LiteralPath (Join-Path $target '@Resources/Config.json'));Plugins=@('AppVolume.dll','WebNowPlaying.dll');CrispRendering=$renderingPlan;Profile=$Profile;OpenWizard=(-not $NoWizard)}
 if($CheckOnly){$plan | ConvertTo-Json;exit 0}
 if($Profile -and -not(Test-Path -LiteralPath $Profile)){throw 'The selected setup profile does not exist.'}
 $pluginRoot=Join-Path $settingsRoot 'Plugins';New-Item -ItemType Directory -Path $pluginRoot -Force | Out-Null
 foreach($name in $plan.Plugins){$source=Join-Path $PSScriptRoot ('Dependencies/'+$name);$dest=Join-Path $pluginRoot $name;if(-not(Test-Path -LiteralPath $dest)){Copy-Item -LiteralPath $source -Destination $dest}}
 # Core installer uses the current Rainmeter SkinPath, including redirected Documents.
-& (Join-Path $PSScriptRoot 'PixelDeck/Install.ps1')
+& (Join-Path $PSScriptRoot 'PixelDeck/Install.ps1') @coreOptions
 $helper=Join-Path $target '@Resources/PixelDeck.exe'
 $saver=Join-Path $env:LOCALAPPDATA 'PixelDeckSaver/PixelDeckSaver.exe'
 if(-not(Test-Path -LiteralPath (Join-Path (Split-Path $saver) 'Settings.json'))){$p=Start-Process -FilePath $saver -ArgumentList 'size 100' -WindowStyle Hidden -Wait -PassThru;if($p.ExitCode -ne 0){throw 'Could not create first-run preferences.'}}
 Start-Sleep -Milliseconds 1200
 if($Profile){& $helper setup validate $Profile;if($LASTEXITCODE -ne 0){throw 'Profile validation failed. Existing preferences have not been replaced.'};& $helper setup apply $Profile;if($LASTEXITCODE -ne 0){throw 'Profile could not be applied.'}}
-if($Crisp){& $helper crisp enable;if($LASTEXITCODE -ne 0){throw 'Crisp rendering could not be enabled; the Aa menu can retry it.'}}
 if(-not $NoWizard){& $helper setup}
 Write-Output 'Pixel Deck installed. Open a dock gear > Personal setup to change your choices.'

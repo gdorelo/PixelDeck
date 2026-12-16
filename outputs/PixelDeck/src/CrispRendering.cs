@@ -34,7 +34,28 @@ namespace PixelDeck {internal static partial class Program {
         }
     }
     sealed class CrispMonitor {public WindowBounds Physical,Virtual;public double Dpi;}
-    internal sealed class CrispState {public string Executable,PreviousCompatibility;public bool HadCompatibility;public bool Enabled;}
+    internal sealed class CrispState {
+        public string Executable,PreviousCompatibility;
+        public bool HadCompatibility,Enabled;
+        // Older snapshots were only taken when Rainmeter was using legacy scaling.
+        public bool PreviousWasCrisp;
+    }
+    static string CrispCompatibility(CrispState state,bool enable){
+        string previous=state.HadCompatibility?(state.PreviousCompatibility??""):null;
+        if(enable==state.PreviousWasCrisp)return previous;
+        string[] dpiFlags={"HIGHDPIAWARE","DPIUNAWARE","GDIDPISCALING"};
+        var flags=Regex.Split(previous??"",@"\s+")
+            .Where(flag=>flag.Length>0 && !dpiFlags.Contains(flag,StringComparer.OrdinalIgnoreCase)).ToList();
+        if(flags.Count==0)flags.Add("~");
+        flags.Add(enable?"HIGHDPIAWARE":"DPIUNAWARE");
+        return string.Join(" ",flags);
+    }
+    static void WriteCrispCompatibility(string executable,string value){
+        using(var key=Registry.CurrentUser.CreateSubKey(CompatibilityKey)){
+            if(value==null)key.DeleteValue(executable,false);
+            else key.SetValue(executable,value,RegistryValueKind.String);
+        }
+    }
     static CrispMonitor[] CrispMonitors(){
         using(var dpi=new WindowDpiScope())return System.Windows.Forms.Screen.AllScreens.Select(s=>{var physical=new WindowBounds{left=s.Bounds.Left,top=s.Bounds.Top,right=s.Bounds.Right,bottom=s.Bounds.Bottom};IntPtr monitor=MonitorFromRect(ref physical,2);var logical=new GestureMonitorInfo{Size=40};using(var unaware=new WindowDpiScope(new IntPtr(-1)))GetMonitorInfo(monitor,ref logical);return new CrispMonitor{Physical=physical,Virtual=logical.Screen,Dpi=MonitorCanvasDpi(s.Bounds)};}).ToArray();
     }
@@ -58,17 +79,31 @@ namespace PixelDeck {internal static partial class Program {
         DeckBang("!Execute ["+Quote(worker)+" "+Quote(enable?"enable":"disable")+"]");
         Say("OK","Changing pixel rendering; the docks will return after Rainmeter restarts");
     }
-    static void SwitchCrispWorker(bool enable){
-        Directory.CreateDirectory(StateDir);CrispState state=File.Exists(CrispStateFile)?Json.Deserialize<CrispState>(File.ReadAllText(CrispStateFile)):null;
+    static void SwitchCrispWorker(bool enable){ApplyCrispRendering(enable,false);}
+    static bool KeepCrispOptOut(CrispState state,string executable){
+        return state!=null && !state.Enabled && string.Equals(state.Executable,executable,StringComparison.OrdinalIgnoreCase);
+    }
+    static void ApplyCrispRendering(bool enable,bool useDefault){
         using(var gate=new Mutex(false,"Local\\PixelDeck-Gesture")){
             bool acquired;try{acquired=gate.WaitOne(2000);}catch(AbandonedMutexException){acquired=true;}if(!acquired)throw new InvalidOperationException("Finish moving the widgets, then retry crisp rendering.");
             try{using(var dpi=new WindowDpiScope()){
-                uint pid;Native.GetWindowThreadProcessId(GestureControlWindow("DummyRainWClass","Rainmeter control window"),out pid);var rainmeter=Process.GetProcessById((int)pid);string exe=rainmeter.MainModule.FileName;bool wasCrisp=GetAwarenessFromDpiAwarenessContext(RainmeterDpiContext())==2;
+                IntPtr control=GestureControlWindow("DummyRainWClass","Rainmeter control window");
+                if(control==IntPtr.Zero)throw new InvalidOperationException("Rainmeter is not running.");
+                uint pid;Native.GetWindowThreadProcessId(control,out pid);
+                using(var rainmeter=Process.GetProcessById((int)pid)){
+                string exe=rainmeter.MainModule.FileName;
+                bool wasCrisp=GetAwarenessFromDpiAwarenessContext(RainmeterDpiContext())==2;
+                byte[] savedState=File.Exists(CrispStateFile)?File.ReadAllBytes(CrispStateFile):null;
+                CrispState state=savedState==null?null:Json.Deserialize<CrispState>(File.ReadAllText(CrispStateFile));
+                if(useDefault&&KeepCrispOptOut(state,exe)){Say("OK","Kept your saved rendering preference");return;}
                 var ready=Stopwatch.StartNew();while(GestureWindows().Count==0){if(ready.ElapsedMilliseconds>5000)throw new InvalidOperationException("Use the installed PixelDeck helper while its widgets are open.");Thread.Sleep(100);}
                 if(wasCrisp==enable){PreparePixelImages();UpdateUiMap(false);Say("OK",enable?"Crisp rendering is active":"Legacy rendering is active");return;}
-                if(!enable&&state==null)throw new InvalidOperationException("No PixelDeck DPI override exists to restore.");
-                if(enable&&(state==null||!state.Enabled)){using(var key=Registry.CurrentUser.CreateSubKey(CompatibilityKey))state=new CrispState{Executable=exe,HadCompatibility=key.GetValueNames().Contains(exe,StringComparer.OrdinalIgnoreCase),PreviousCompatibility=key.GetValue(exe) as string,Enabled=false};File.WriteAllText(CrispStateFile,Json.Serialize(state));}
-                if(!string.Equals(state.Executable,exe,StringComparison.OrdinalIgnoreCase))throw new InvalidOperationException("Rainmeter moved since the DPI snapshot. Review the saved rendering state first.");
+                string existingCompatibility;
+                using(var key=Registry.CurrentUser.OpenSubKey(CompatibilityKey))existingCompatibility=key==null?null:key.GetValue(exe) as string;
+                if(state==null || !string.Equals(state.Executable,exe,StringComparison.OrdinalIgnoreCase)){
+                    state=new CrispState{Executable=exe,HadCompatibility=existingCompatibility!=null,
+                        PreviousCompatibility=existingCompatibility,PreviousWasCrisp=wasCrisp};
+                }
                 var monitors=CrispMonitors();var windows=GestureWindows();var layout=DockLayout();
                 // Save the visible bounds before exiting. Hidden floating memories
                 // are converted through the same monitor-coordinate mapping.
@@ -76,19 +111,53 @@ namespace PixelDeck {internal static partial class Program {
                 if(positions.ContainsKey("Dock1X")){positions["DeckX"]=positions["Dock1X"];positions["DeckY"]=positions["Dock1Y"];}
                 var wait=Stopwatch.StartNew();while(Process.GetProcessesByName("PixelDeck").Any(p=>p.Id!=Process.GetCurrentProcess().Id)){if(wait.ElapsedMilliseconds>5000)throw new InvalidOperationException("Close the open PixelDeck dropdown or dialog before changing rendering.");Thread.Sleep(100);}
                 PreparePixelImages(enable);
-                DeckBang("!Quit");if(!rainmeter.WaitForExit(8000))throw new InvalidOperationException("Rainmeter did not close normally; no DPI override was applied.");
+                string layoutPath=Path.Combine(Root,"Layout.inc");
+                byte[] savedLayout=File.ReadAllBytes(layoutPath);
+                byte[] savedMap=File.Exists(UiMapFile)?File.ReadAllBytes(UiMapFile):null;
+                QuitCrispRainmeter(exe);
+                if(!rainmeter.WaitForExit(8000))throw new InvalidOperationException("Rainmeter did not close normally; no DPI override was applied.");
                 try{
-                    using(var key=Registry.CurrentUser.CreateSubKey(CompatibilityKey)){if(enable)key.SetValue(exe,(state.PreviousCompatibility??"~")+" HIGHDPIAWARE",RegistryValueKind.String);else if(state.HadCompatibility)key.SetValue(exe,state.PreviousCompatibility??"",RegistryValueKind.String);else key.DeleteValue(exe,false);}
+                    WriteCrispCompatibility(exe,CrispCompatibility(state,enable));
                     SaveCrispLayout(positions);
                     var map=new Dictionary<string,double>();foreach(string name in GestureNames){string prefix=IsDock(name)?"Dock"+DockId(name):name;int x,y;if(!positions.TryGetValue(prefix+"X",out x)||!positions.TryGetValue(prefix+"Y",out y))continue;Point physical=enable?new Point(x,y):ConvertCrispPoint(new Point(x,y),monitors,true);var m=monitors.FirstOrDefault(t=>physical.X>=t.Physical.left&&physical.X<t.Physical.right&&physical.Y>=t.Physical.top&&physical.Y<t.Physical.bottom)??monitors[0];map[name]=FitForMonitor(Rectangle.FromLTRB(m.Physical.left,m.Physical.top,m.Physical.right,m.Physical.bottom),CurrentAutoFit())*(enable?m.Dpi:1);}
                     SaveUiMap(map);
-                    StartCrispRainmeter(exe);
                     state.Enabled=enable;File.WriteAllText(CrispStateFile,Json.Serialize(state));
-                }catch{StartCrispRainmeter(exe);throw;}
-                var timeout=Stopwatch.StartNew();while(GestureWindows().Count==0){if(timeout.ElapsedMilliseconds>10000)throw new InvalidOperationException("Rainmeter restarted, but its widgets have not opened yet.");Thread.Sleep(150);}
-                if(enable&&GetAwarenessFromDpiAwarenessContext(RainmeterDpiContext())!=2)throw new InvalidOperationException("Windows did not apply per-monitor rendering. Use crisp disable to restore the previous mode.");
-                PreparePixelImages();UpdateUiMap(false);DeckCall("RefreshSuite()");Say("OK",enable?"Crisp native rendering enabled; physical layout preserved":"Previous Windows rendering restored; physical layout preserved");
+                    StartCrispRainmeter(exe);
+                    var timeout=Stopwatch.StartNew();
+                    while(GestureWindows().Count==0){if(timeout.ElapsedMilliseconds>10000)throw new InvalidOperationException("Rainmeter restarted, but its widgets have not opened yet.");Thread.Sleep(150);}
+                    if((GetAwarenessFromDpiAwarenessContext(RainmeterDpiContext())==2)!=enable)
+                        throw new InvalidOperationException("Windows did not apply the requested rendering mode.");
+                }catch{
+                    RestoreCrispRendering(exe,existingCompatibility,layoutPath,savedLayout,savedMap,savedState);
+                    throw;
+                }
+                PreparePixelImages();UpdateUiMap(false);DeckCall("RefreshSuite()");
+                Say("OK",enable?"Crisp native rendering enabled; physical layout preserved":"Windows scaling enabled; physical layout preserved");
+                }
             }}finally{gate.ReleaseMutex();}
         }
+    }
+
+    static void QuitCrispRainmeter(string executable){
+        using(var command=Process.Start(new ProcessStartInfo(executable,"!Quit"){UseShellExecute=false,CreateNoWindow=true})){}
+    }
+
+    static void RestoreCrispRendering(string exe,string compatibility,string layoutPath,byte[] layout,byte[] map,byte[] state){
+        IntPtr control=GestureControlWindow("DummyRainWClass","Rainmeter control window");
+        if(control!=IntPtr.Zero){
+            uint pid;Native.GetWindowThreadProcessId(control,out pid);
+            using(var process=Process.GetProcessById((int)pid)){
+                if(!string.Equals(process.MainModule.FileName,exe,StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException("Another Rainmeter installation opened during the rendering change.");
+                QuitCrispRainmeter(exe);
+                if(!process.WaitForExit(8000))throw new InvalidOperationException("Rainmeter did not close to restore the previous rendering mode.");
+            }
+        }
+        try{
+            WriteCrispCompatibility(exe,compatibility);
+            File.WriteAllBytes(layoutPath,layout);
+            if(map==null)File.Delete(UiMapFile);else File.WriteAllBytes(UiMapFile,map);
+            if(state==null)File.Delete(CrispStateFile);else File.WriteAllBytes(CrispStateFile,state);
+        }finally{StartCrispRainmeter(exe);}
     }
 }}
