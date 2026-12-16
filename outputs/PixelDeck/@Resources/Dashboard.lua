@@ -147,6 +147,9 @@ function Update(layoutOnly)
     if signature==lastLayout then return end
     for _,widget in ipairs(suite.names) do setDocked(widget,owns(widget,state),state) end
     for _,widget in ipairs({'Discord','Audio','Services','Actions'}) do if owns(widget,state) then SKIN:Bang('!CommandMeasure',widget..'_UI','Appearance()') end end
+    for _,widget in ipairs(suite.names) do
+        if owns(widget,state) then SKIN:Bang('!CommandMeasure',widget..(widget=='ScreenModes' and '_Widget' or '_Module'),'Appearance()') end
+    end
     SKIN:Bang('!CommandMeasure','Motion','Transparent('..(transparent and 1 or 0)..')')
     local columns=math.max(1,math.min(4,math.floor((width-12)/336)));local gap=columns==1 and 0 or (width-24-columns*324)/(columns-1)
     -- A single page needs only the corner grip, not an empty pagination row.

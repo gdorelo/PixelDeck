@@ -43,7 +43,22 @@ namespace PixelDeck {internal static partial class Program {
         var a=source(match);var b=toPhysical?match.Physical:match.Virtual;return new Point(b.left+(int)Math.Round((point.X-a.left)*(double)(b.right-b.left)/(a.right-a.left)),b.top+(int)Math.Round((point.Y-a.top)*(double)(b.bottom-b.top)/(a.bottom-a.top)));
     }
     static void SaveCrispLayout(Dictionary<string,int> values){string path=Path.Combine(Root,"Layout.inc"),text=File.ReadAllText(path);foreach(var pair in values)text=Regex.Replace(text,@"(?m)^"+pair.Key+@"=-?\d+",pair.Key+"="+pair.Value);File.WriteAllText(path,text,new UTF8Encoding(false));}
+    static void StartCrispRainmeter(string executable){
+        var start=new ProcessStartInfo(executable){UseShellExecute=false,CreateNoWindow=true,WindowStyle=ProcessWindowStyle.Hidden};
+        // AppCompat adds this to Rainmeter's environment and its descendants.
+        // Let the restarted app resolve its own newly saved registry setting.
+        start.EnvironmentVariables.Remove("__COMPAT_LAYER");
+        using(var process=Process.Start(start)){}
+    }
     static void SwitchCrisp(bool enable){
+        string worker=Path.Combine(Root,"PixelDeck.Restart.exe");
+        if(!File.Exists(worker))throw new FileNotFoundException("The pixel-rendering restart helper is missing. Update Pixel Deck before changing rendering.",worker);
+        // RunCommand kills its job when Rainmeter exits, including child processes.
+        // Ask Rainmeter itself to launch the windowless worker outside that job.
+        DeckBang("!Execute ["+Quote(worker)+" "+Quote(enable?"enable":"disable")+"]");
+        Say("OK","Changing pixel rendering; the docks will return after Rainmeter restarts");
+    }
+    static void SwitchCrispWorker(bool enable){
         Directory.CreateDirectory(StateDir);CrispState state=File.Exists(CrispStateFile)?Json.Deserialize<CrispState>(File.ReadAllText(CrispStateFile)):null;
         using(var gate=new Mutex(false,"Local\\PixelDeck-Gesture")){
             bool acquired;try{acquired=gate.WaitOne(2000);}catch(AbandonedMutexException){acquired=true;}if(!acquired)throw new InvalidOperationException("Finish moving the widgets, then retry crisp rendering.");
@@ -67,9 +82,9 @@ namespace PixelDeck {internal static partial class Program {
                     SaveCrispLayout(positions);
                     var map=new Dictionary<string,double>();foreach(string name in GestureNames){string prefix=IsDock(name)?"Dock"+DockId(name):name;int x,y;if(!positions.TryGetValue(prefix+"X",out x)||!positions.TryGetValue(prefix+"Y",out y))continue;Point physical=enable?new Point(x,y):ConvertCrispPoint(new Point(x,y),monitors,true);var m=monitors.FirstOrDefault(t=>physical.X>=t.Physical.left&&physical.X<t.Physical.right&&physical.Y>=t.Physical.top&&physical.Y<t.Physical.bottom)??monitors[0];map[name]=FitForMonitor(Rectangle.FromLTRB(m.Physical.left,m.Physical.top,m.Physical.right,m.Physical.bottom),CurrentAutoFit())*(enable?m.Dpi:1);}
                     SaveUiMap(map);
-                    using(var started=Process.Start(new ProcessStartInfo(exe){UseShellExecute=false,CreateNoWindow=true,WindowStyle=ProcessWindowStyle.Hidden})){}
+                    StartCrispRainmeter(exe);
                     state.Enabled=enable;File.WriteAllText(CrispStateFile,Json.Serialize(state));
-                }catch{using(var p=Process.Start(new ProcessStartInfo(exe){UseShellExecute=false,CreateNoWindow=true,WindowStyle=ProcessWindowStyle.Hidden})){}throw;}
+                }catch{StartCrispRainmeter(exe);throw;}
                 var timeout=Stopwatch.StartNew();while(GestureWindows().Count==0){if(timeout.ElapsedMilliseconds>10000)throw new InvalidOperationException("Rainmeter restarted, but its widgets have not opened yet.");Thread.Sleep(150);}
                 if(enable&&GetAwarenessFromDpiAwarenessContext(RainmeterDpiContext())!=2)throw new InvalidOperationException("Windows did not apply per-monitor rendering. Use crisp disable to restore the previous mode.");
                 PreparePixelImages();UpdateUiMap(false);DeckCall("RefreshSuite()");Say("OK",enable?"Crisp native rendering enabled; physical layout preserved":"Previous Windows rendering restored; physical layout preserved");

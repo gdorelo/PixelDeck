@@ -4,6 +4,7 @@
 
 # Compiled local builds and delivery archives.
 /outputs/PixelDeck/@Resources/PixelDeck.exe
+/outputs/PixelDeck/@Resources/PixelDeck.Restart.exe
 /outputs/PixelDeck/@Resources/TextInk.lua
 /outputs/PixelDeckSaver/PixelDeckSaver.exe
 /outputs/PixelDeckSaver/PixelDeckSaver.scr
