@@ -121,7 +121,7 @@ namespace PixelDeckSaver {
                         stopEvent.Dispose(); return 0;
                     }
                 }
-                var wallpaper = preview || demo ? null : WallpaperRecovery.Capture();
+                var wallpaper = preview || demo ? null : WallpaperRecovery.Capture(screensOff);
                 try {
                     if(!screensOff)SessionPhase.Set("cover");
                     using (stopEvent) using (ApplicationContext context = screensOff
