@@ -1,6 +1,6 @@
 # Pixel Deck
 
-A pixel-art Rainmeter control deck and multi-monitor screensaver for Windows. Core **0.18.1**, Saver **2.1.0**.
+A pixel-art Rainmeter control deck and multi-monitor screensaver for Windows. Core **0.18.1**, Saver **2.1.1**.
 
 Pixel Deck puts everyday controls into compact widgets that can live in up to four resizable docks or float independently. Themes, sizing, alignment, panel opacity and hover controls follow the suite across modes.
 
