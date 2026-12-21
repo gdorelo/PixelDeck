@@ -19,6 +19,13 @@ local function chrome()
     local visible=hovered or dragging
     if visible==chromeVisible then return end
     chromeVisible=visible
+    if name=='TextFiles' or name=='Whisper' then
+        local list=name=='TextFiles' and 'OpenFile,NewFile,EditFile,ReadAgain,Smaller,Larger' or ''
+        for id in list:gmatch('[^,]+') do
+            for _,suffix in ipairs({'','Hit'}) do SKIN:Bang('!CommandMeasure','FX',"Chrome('"..id..suffix.."',"..(visible and 1 or 0)..")") end
+        end
+        SKIN:Bang('!CommandMeasure','FX',"Chrome('Grip',"..(visible and 1 or 0)..")")
+    end
     for _,id in ipairs(chromeIds) do if SKIN:GetMeter(id) then local show=visible and (not id:match('^Visual') or playerMode==1);SKIN:Bang('!CommandMeasure','FX',"Chrome('"..id.."',"..(show and 1 or 0)..")") end end
     SKIN:Bang('!Redraw')
 end
@@ -96,7 +103,7 @@ end
 function Active(value)
     visualVisible=tonumber(value)==1
     if name=='NowPlaying' then VisualUpdate()
-    elseif name=='TextFiles' then SKIN:Bang('!CommandMeasure','UI','Active('..(visualVisible and 1 or 0)..')') end
+    elseif name=='TextFiles' or name=='Whisper' then SKIN:Bang('!CommandMeasure','UI','Active('..(visualVisible and 1 or 0)..')') end
 end
 function VisualUpdate()
     if name~='NowPlaying' then return end

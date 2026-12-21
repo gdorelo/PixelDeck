@@ -11,7 +11,9 @@ Pixel Deck puts everyday controls into compact widgets that can live in up to fo
 - Favorite audio inputs/outputs, Windows services, apps and scripts.
 - Main/all monitor layouts, a screensaver or Screens Off, and configurable automatic idle startup.
 - CPU, RAM, network and selected drive-space rows.
-- Text Files previews open documents in tabs and opens a quick plain-text editor for changes. It accepts UTF-8 and UTF-16 files up to 2 MB, with explicit Save and Save As.
+- Text Files remembers saved tabs and the selected file. Hover for Open, New, Edit, Refresh and text size. Open shows just the picker. Use the x on a tab to remove it from the list or double-click the preview to edit. It accepts UTF-8 and UTF-16 files up to 2 MB, with explicit Save and Save As.
+- Whisper connects to an optional running Local Whisper companion. The bottom grip resizes both Whisper and Text Files. Dictate uses the active input, Call asks for a playback device, File opens a recording picker and History opens the local transcript folder. The widget shows Offline without the companion.
+- Companion developers can copy `outputs/PixelDeck/src/whisper_bridge.py` into the Windows Python app with pywin32. Create one `DeckBridge` on startup. On each UI tick call `bridge.poll(mode, foreground_hwnd, toggle, record, choose)` and `bridge.publish(mode, elapsed_seconds, rms_levels)`. The modes are Ready, Dictating, Recording call and Transcribing. Only the status, elapsed time and levels are shared. The recognizer, model, recordings and transcripts are separate from this repository.
 - Eight global themes, three size presets, transparent mode and 0–100% panel solidity.
 
 ## Build from source

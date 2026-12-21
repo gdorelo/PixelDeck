@@ -1,8 +1,8 @@
 local S={}
-S.names={'Discord','Audio','Services','Actions','Clock','Weather','NowPlaying','ScreenModes','System','TextFiles'}
-S.columns={{'Clock','Weather'},{'Discord','Audio'},{'Services','Actions','NowPlaying','ScreenModes','System','TextFiles'}}
-S.heights={Discord=124,Audio=236,Services=208,Actions=148,Clock=212,Weather=436,NowPlaying=160,ScreenModes=198,System=328,TextFiles=282}
-S.order={'Clock','Weather','Discord','Audio','Services','Actions','NowPlaying','ScreenModes','System','TextFiles'}
+S.names={'Discord','Audio','Services','Actions','Clock','Weather','NowPlaying','ScreenModes','System','TextFiles','Whisper'}
+S.columns={{'Clock','Weather'},{'Discord','Audio'},{'Services','Actions','NowPlaying','ScreenModes','System','TextFiles','Whisper'}}
+S.heights={Discord=124,Audio=236,Services=208,Actions=148,Clock=212,Weather=436,NowPlaying=160,ScreenModes=198,System=328,TextFiles=328,Whisper=174}
+S.order={'Clock','Weather','Discord','Audio','Services','Actions','NowPlaying','ScreenModes','System','TextFiles','Whisper'}
 S.file=SKIN:GetVariable('SKINSPATH')..'PixelDeck\\@Resources\\Layout.inc'
 function S.config(name) return name=='ScreenModes' and 'PixelDeckSaver' or 'PixelDeck\\Modules\\'..name end
 function S.dockConfig(id) return tonumber(id)==1 and 'PixelDeck' or 'PixelDeck\\Docks\\Dock'..tonumber(id) end
@@ -52,6 +52,7 @@ function S.read()
     for line in readText(S.file):gmatch('[^\r\n]+') do local key,value=line:match('^([%w]+)=([%-%d%.]+)'); if key then values[key]=tonumber(value) end end
     for _,name in ipairs(S.names) do if values[name..'Docked']==nil then values[name..'Docked']=(name=='ScreenModes' or name=='System') and 0 or 1 end end
     if values.TextFilesDock==nil then values.TextFilesDock=values.Dock2Enabled==1 and 2 or 1 end
+    values.WhisperDock=values.WhisperDock or values.TextFilesDock
     return values
 end
 function S.write(key,value)

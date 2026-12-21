@@ -80,6 +80,8 @@ internal static partial class Program {
                 }
             }
             else if(cmd=="clock") PixelDeckShared.WorldClocks.Packet();
+            else if(cmd=="widget-height" && args.Length==5) DragWidgetHeight(args[1],int.Parse(args[2]),int.Parse(args[3]),int.Parse(args[4]));
+            else if(cmd=="whisper" && args.Length==2) WhisperAction(args[1]);
             else if(cmd=="text-files") TextFilesCommand(args);
             else if(cmd=="spotify") {var p=Process.GetProcessesByName("Spotify").FirstOrDefault(x=>x.MainWindowHandle!=IntPtr.Zero);if(p!=null){Native.ShowWindow(p.MainWindowHandle,9);Native.SetForegroundWindow(p.MainWindowHandle);p.Dispose();}else Process.Start(new ProcessStartInfo("spotify:"){UseShellExecute=true});}
             else if(cmd=="task-manager") Process.Start(new ProcessStartInfo("taskmgr.exe"){UseShellExecute=true});
