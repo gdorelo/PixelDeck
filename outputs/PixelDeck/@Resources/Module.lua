@@ -93,7 +93,11 @@ function SetPlayerMode(mode)
     end
     if not expanded then pendingReveal=false end
 end
-function Active(value) visualVisible=tonumber(value)==1;if name=='NowPlaying' then VisualUpdate() end end
+function Active(value)
+    visualVisible=tonumber(value)==1
+    if name=='NowPlaying' then VisualUpdate()
+    elseif name=='TextFiles' then SKIN:Bang('!CommandMeasure','UI','Active('..(visualVisible and 1 or 0)..')') end
+end
 function VisualUpdate()
     if name~='NowPlaying' then return end
     local state=suite.read();local owner=not embedded or (state.NowPlayingDocked==1 and suite.owner(name,state)==suite.dockId(SKIN:GetVariable('CURRENTCONFIG')))

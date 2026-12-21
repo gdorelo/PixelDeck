@@ -12,7 +12,7 @@ using System.Windows.Forms;
 
 namespace PixelDeck {
 internal static partial class Program {
-    static readonly string[] GestureNames={"Deck","Dock2","Dock3","Dock4","Discord","Audio","Services","Actions","Clock","Weather","NowPlaying","ScreenModes","System"};
+    static readonly string[] GestureNames={"Deck","Dock2","Dock3","Dock4","Discord","Audio","Services","Actions","Clock","Weather","NowPlaying","ScreenModes","System","TextFiles"};
     sealed class GestureWindow {internal string Name;internal IntPtr Handle;internal Rectangle Bounds;}
     sealed class SelectionState {public string[] names=new string[0];}
     sealed class SnapResult {internal Point Offset;internal string Target;}

@@ -11,6 +11,7 @@ Pixel Deck puts everyday controls into compact widgets that can live in up to fo
 - Favorite audio inputs/outputs, Windows services, apps and scripts.
 - Main/all monitor layouts, a screensaver or Screens Off, and configurable automatic idle startup.
 - CPU, RAM, network and selected drive-space rows.
+- Text Files previews open documents in tabs and opens a quick plain-text editor for changes. It accepts UTF-8 and UTF-16 files up to 2 MB, with explicit Save and Save As.
 - Eight global themes, three size presets, transparent mode and 0–100% panel solidity.
 
 ## Build from source

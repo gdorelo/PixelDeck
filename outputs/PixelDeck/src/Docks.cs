@@ -43,7 +43,7 @@ namespace PixelDeck {internal static partial class Program {
             for(int id=1;id<=4;id++){DockWrite("Dock"+id+"Enabled",id<=2?1:0);DockWrite("Dock"+id+"Width",348);DockWrite("Dock"+id+"Height",64);DockWrite("Dock"+id+"FullHeight",1);DockWrite("Dock"+id+"Align",id==1?1:0);}
             Point left=DockEdgePoint(primary.WorkingArea,1,"right",RainmeterDpiContext()),right=DockEdgePoint(neighbor.WorkingArea,2,"left",RainmeterDpiContext());
             DockWrite("Dock1X",left.X);DockWrite("Dock1Y",left.Y);DockWrite("DeckX",left.X);DockWrite("DeckY",left.Y);DockWrite("Dock2X",right.X);DockWrite("Dock2Y",right.Y);
-            string[] order={"Clock","Weather","NowPlaying","ScreenModes","Discord","Services","Audio","Actions","System"};for(int i=0;i<order.Length;i++){DockWrite(order[i]+"Dock",i<3?1:2);DockWrite(order[i]+"Docked",1);DockWrite(order[i]+"Order",i);DockWrite(order[i]+"NeedsPlacement",0);}
+            string[] order={"Clock","Weather","NowPlaying","ScreenModes","Discord","Services","Audio","Actions","System","TextFiles"};for(int i=0;i<order.Length;i++){DockWrite(order[i]+"Dock",i<3?1:2);DockWrite(order[i]+"Docked",1);DockWrite(order[i]+"Order",i);DockWrite(order[i]+"NeedsPlacement",0);}
             foreach(var item in new Dictionary<string,int>{{"Audio",236},{"Services",208},{"Clock",128},{"Weather",436},{"Discord",124},{"Actions",148},{"ScreenModes",198}})DockWrite(item.Key+"Height",item.Value);
             DockWrite("DocksVersion",1);
             var map=ReadUiMap();map["Deck"]=FitForMonitor(primary.Bounds,CurrentAutoFit())*CanvasDpi(RainmeterDpiContext(),primary.Bounds);map["Dock2"]=FitForMonitor(neighbor.Bounds,CurrentAutoFit())*CanvasDpi(RainmeterDpiContext(),neighbor.Bounds);SaveUiMap(map);
