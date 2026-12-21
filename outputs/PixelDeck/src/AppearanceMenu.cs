@@ -165,7 +165,7 @@ internal static partial class Program {
                 } else {
                     add("PERSONAL SETUP...","setup",false);menu.Items.Add(new ToolStripSeparator());
                     separators();var widgets=submenu("ADD / MOVE WIDGETS");
-                    foreach(string entry in GestureNames){if(IsDock(entry))continue;string label=entry=="Actions"?"MONITORS + SCRIPTS":entry=="NowPlaying"?"NOW PLAYING":entry=="ScreenModes"?"SCREEN MODES":entry.ToUpperInvariant();var item=new DeckMenuItem(label){Checked=LayoutValue(layout,entry+"Docked",0)==1&&LayoutValue(layout,entry+"Dock",1)==dock};StyleSubmenu(item,menu);
+                    foreach(string entry in GestureNames){if(IsDock(entry))continue;string label=entry=="Actions"?"MONITORS + SCRIPTS":entry=="NowPlaying"?"NOW PLAYING":entry=="ScreenModes"?"SCREEN MODES":entry=="TextFiles"?"TEXT FILES":entry.ToUpperInvariant();var item=new DeckMenuItem(label){Checked=LayoutValue(layout,entry+"Docked",0)==1&&LayoutValue(layout,entry+"Dock",1)==dock};StyleSubmenu(item,menu);
                         child(item.DropDownItems,"FLOAT","assign "+entry+" 0",LayoutValue(layout,entry+"Docked",0)==0);for(int target=1;target<=4;target++)if(LayoutValue(layout,"Dock"+target+"Enabled",target==1?1:0)==1)child(item.DropDownItems,"DOCK "+target,"assign "+entry+" "+target,LayoutValue(layout,entry+"Docked",0)==1&&LayoutValue(layout,entry+"Dock",1)==target);widgets.DropDownItems.Add(item);
                     }
                     menu.Items.Add(new ToolStripSeparator());int align=LayoutValue(layout,"Dock"+dock+"Align",0);

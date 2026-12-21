@@ -16,7 +16,7 @@ foreach($product in @('PixelDeck','PixelDeckSaver')){[IO.File]::WriteAllText((Jo
 $deps=Join-Path $root 'Dependencies';New-Item -ItemType Directory -Path $deps | Out-Null
 foreach($name in @('AppVolume.dll','WebNowPlaying.dll','AppVolume-source-1.2.3.zip','WebNowPlaying-source-2.0.7.zip','AppVolume-LICENSE.txt','WebNowPlaying-LICENSE.txt','SOURCES.md')){Copy-Item -LiteralPath (Join-Path $PSScriptRoot ('dependencies/'+$name)) -Destination $deps}
 # Treat personal state and temporary QA as release failures, not ignore rules.
-$bad=Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object {$relative=$_.FullName.Substring($root.Length+1);$_.Name -match '^(Status\.cache|Settings\.json|Cities\.json|Weather\.json|Clock\.json|UiScaleMap\.inc|CrispRendering\.json|work-displays\.json)$' -or $relative -match '(^|[\\/])(work|tests|qa|PixelCache)[\\/]'}
+$bad=Get-ChildItem -LiteralPath $root -Recurse -File | Where-Object {$relative=$_.FullName.Substring($root.Length+1);$_.Name -match '^(Status\.cache|Settings\.json|Cities\.json|Weather\.json|Clock\.json|TextFiles\.json|UiScaleMap\.inc|CrispRendering\.json|work-displays\.json)$' -or $relative -match '(^|[\\/])(work|tests|qa|PixelCache)[\\/]'}
 if($bad){throw ('Personal or QA material in package: '+($bad.Name -join ', '))}
 $config=Get-Content -LiteralPath (Join-Path $root 'PixelDeck/@Resources/Config.json') -Raw | ConvertFrom-Json
 if(@($config.outputs).Count -or @($config.inputs).Count -or @($config.services).Count -or @($config.scripts).Count -or $config.discordPath){throw 'Distribution favorites are not empty.'}

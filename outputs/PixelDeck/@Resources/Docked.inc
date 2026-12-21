@@ -7144,3 +7144,804 @@ OutputType=UTF8
 Timeout=-1
 UpdateDivider=-1
 Group=System_Measures
+
+
+[TextFiles_Container]
+Meter=Shape
+X=0
+Y=0
+Shape=Rectangle 0,0,0,0 | Fill Color 255,255,255,255 | StrokeWidth 0
+Hidden=1
+UpdateDivider=-1
+
+
+[TextFiles_FX]
+Measure=Script
+ScriptFile=#@#Fade.lua
+UpdateDivider=-1
+Group=TextFiles_Measures
+EmbeddedName=TextFiles
+
+
+[TextFiles_FXTimer]
+Measure=Plugin
+Plugin=ActionTimer
+ActionList1=Repeat Frame,16,12 | Wait 1 | Drain
+Frame=[!CommandMeasure TextFiles_FX "Step()"]
+Drain=[!Delay 1][!CommandMeasure TextFiles_FX "Finished()"]
+UpdateDivider=-1
+Group=TextFiles_Measures
+
+
+[TextFiles_Module]
+Measure=Script
+ScriptFile=#@#Module.lua
+Group=TextFiles_Measures
+UpdateDivider=4
+EmbeddedName=TextFiles
+
+
+[TextFiles_WindowDrag]
+Measure=Plugin
+Plugin=WindowMessagePlugin
+WindowName=#CURRENTPATH##CURRENTFILE#
+WindowMessage=0 0 0
+DynamicVariables=1
+UpdateDivider=-1
+Group=TextFiles_Measures
+
+
+[TextFiles_ModuleBackground]
+Meter=Shape
+Shape=Rectangle 0,0,324,282 | Fill Color 12,18,24,220 | StrokeWidth 1 | Stroke Color 51,66,77,190
+MouseOverAction=[!CommandMeasure TextFiles_Module "BodyHover(1)"]
+MouseLeaveAction=[!CommandMeasure TextFiles_Module "BodyHover(0)"]
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_Separator]
+Meter=Image
+ImageName=#@#Icons\separator.png
+ImageTint=142,239,194,255
+X=12
+Y=281
+W=300
+H=1
+Hidden=1
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_HeaderDragHit]
+Meter=Shape
+Shape=Rectangle 0,0,280,40 | Fill Color 0,0,0,1 | StrokeWidth 0
+LeftMouseDownAction=[!CommandMeasure TextFiles_Module "PointerDown()"]
+LeftMouseUpAction=[!CommandMeasure TextFiles_Module "PointerUp()"]
+MouseActionCursor=0
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_ModuleTitle]
+Meter=String
+FontFace=5x5 Rounded
+FontSize=7.2
+FontColor=132,137,144,255
+StringAlign=Left
+AntiAlias=0
+X=12
+Y=2
+W=300
+H=28
+ClipString=1
+Text=TEXT FILES
+SuiteHeaderRight=240
+SuiteAlign=heading
+SuiteBaseX=12
+Hidden=1
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_PopToggle]
+Meter=String
+FontFace=Consolas
+FontSize=7.5
+StringAlign=Left
+AntiAlias=0
+X=292
+Y=9
+W=24
+H=22
+ClipString=1
+Text=[>]
+FontColor=142,239,194,255
+SuiteAlign=flex
+SuiteBaseX=292
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_PopHit]
+Meter=Shape
+X=284
+Y=4
+Shape=Rectangle 0,0,36,32 | Fill Color 0,0,0,1 | StrokeWidth 0
+LeftMouseUpAction=[!CommandMeasure TextFiles_Module "Toggle()"]
+MouseActionCursor=1
+ToolTipText=Pop out or dock this widget
+LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
+Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
+ToolTipHidden=1
+MouseOverAction=[!CommandMeasure TextFiles_Module "Hover('PopHit',1)"]
+MouseLeaveAction=[!CommandMeasure TextFiles_Module "Hover('PopHit',0)"]
+RightMouseUpAction=[!CommandMeasure TextFiles_Module "DockMenu()"]
+HoverTargets=PopToggle
+HoverPadding=3
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_WidgetMenu]
+Meter=String
+FontFace=Consolas
+FontSize=7.5
+FontColor=235,243,249,255
+StringAlign=Left
+AntiAlias=0
+X=256
+Y=6
+W=24
+H=24
+ClipString=1
+Text=...
+SuiteAlign=flex
+SuiteBaseX=256
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_WidgetMenuHit]
+Meter=Shape
+X=248
+Y=4
+Shape=Rectangle 0,0,32,32 | Fill Color 0,0,0,1 | StrokeWidth 0
+LeftMouseUpAction=[!CommandMeasure TextFiles_Module "DockMenu()"]
+ToolTipText=Widget options
+LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
+Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
+ToolTipHidden=1
+MouseOverAction=[!CommandMeasure TextFiles_Module "Hover('WidgetMenuHit',1)"]
+MouseLeaveAction=[!CommandMeasure TextFiles_Module "Hover('WidgetMenuHit',0)"]
+HoverTargets=WidgetMenu
+HoverPadding=3
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_UI]
+Measure=Script
+ScriptFile=#@#TextFiles.lua
+UpdateDivider=1
+Group=TextFiles_Measures
+EmbeddedName=TextFiles
+
+
+[TextFiles_TextView]
+Measure=Plugin
+Plugin=RunCommand
+Program=#@#PixelDeck.exe
+Parameter=text-files view 0 0
+State=Hide
+OutputType=UTF8
+Timeout=8000
+UpdateDivider=-1
+FinishAction=[!CommandMeasure TextFiles_UI "PreviewReady()"]
+Group=TextFiles_Measures
+
+
+[TextFiles_TextEditor]
+Measure=Plugin
+Plugin=RunCommand
+Program=#@#PixelDeck.exe
+Parameter=text-files editor edit 0
+State=Hide
+OutputType=UTF8
+Timeout=-1
+UpdateDivider=-1
+FinishAction=[!CommandMeasure TextFiles_UI "EditorDone()"]
+Group=TextFiles_Measures
+
+
+[TextFiles_OpenFile]
+Meter=String
+FontFace=5x5 Rounded
+FontSize=6.4
+FontColor=235,243,249,255
+StringAlign=Center
+AntiAlias=0
+X=44
+Y=40
+W=65
+H=25
+ClipString=1
+Text=OPEN
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_OpenFileHit]
+Meter=Shape
+X=12
+Y=38
+Shape=Rectangle 0,0,65,25 | Fill Color 0,0,0,1 | StrokeWidth 0
+HoverTargets=OpenFile
+LeftMouseUpAction=[!CommandMeasure TextFiles_UI "Editor('open')"]
+ToolTipText=Open one or more text files
+LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
+Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
+ToolTipHidden=1
+MouseOverAction=[!CommandMeasure TextFiles_Module "Hover('OpenFileHit',1)"]
+MouseLeaveAction=[!CommandMeasure TextFiles_Module "Hover('OpenFileHit',0)"]
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_NewFile]
+Meter=String
+FontFace=5x5 Rounded
+FontSize=6.4
+FontColor=235,243,249,255
+StringAlign=Center
+AntiAlias=0
+X=112
+Y=40
+W=61
+H=25
+ClipString=1
+Text=NEW
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_NewFileHit]
+Meter=Shape
+X=82
+Y=38
+Shape=Rectangle 0,0,61,25 | Fill Color 0,0,0,1 | StrokeWidth 0
+HoverTargets=NewFile
+LeftMouseUpAction=[!CommandMeasure TextFiles_UI "Editor('new')"]
+ToolTipText=Start a new plain-text note
+LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
+Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
+ToolTipHidden=1
+MouseOverAction=[!CommandMeasure TextFiles_Module "Hover('NewFileHit',1)"]
+MouseLeaveAction=[!CommandMeasure TextFiles_Module "Hover('NewFileHit',0)"]
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_EditFile]
+Meter=String
+FontFace=5x5 Rounded
+FontSize=6.4
+FontColor=235,243,249,255
+StringAlign=Center
+AntiAlias=0
+X=180
+Y=40
+W=65
+H=25
+ClipString=1
+Text=EDIT
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_EditFileHit]
+Meter=Shape
+X=148
+Y=38
+Shape=Rectangle 0,0,65,25 | Fill Color 0,0,0,1 | StrokeWidth 0
+HoverTargets=EditFile
+LeftMouseUpAction=[!CommandMeasure TextFiles_UI "Editor('edit')"]
+ToolTipText=Open the selected file in the tabbed editor
+LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
+Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
+ToolTipHidden=1
+MouseOverAction=[!CommandMeasure TextFiles_Module "Hover('EditFileHit',1)"]
+MouseLeaveAction=[!CommandMeasure TextFiles_Module "Hover('EditFileHit',0)"]
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_ReadAgain]
+Meter=String
+FontFace=5x5 Rounded
+FontSize=6.4
+FontColor=235,243,249,255
+StringAlign=Center
+AntiAlias=0
+X=265
+Y=40
+W=94
+H=25
+ClipString=1
+Text=REFRESH
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_ReadAgainHit]
+Meter=Shape
+X=218
+Y=38
+Shape=Rectangle 0,0,94,25 | Fill Color 0,0,0,1 | StrokeWidth 0
+HoverTargets=ReadAgain
+LeftMouseUpAction=[!CommandMeasure TextFiles_UI "RefreshPreview()"]
+ToolTipText=Read the saved text and tab list again
+LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
+Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
+ToolTipHidden=1
+MouseOverAction=[!CommandMeasure TextFiles_Module "Hover('ReadAgainHit',1)"]
+MouseLeaveAction=[!CommandMeasure TextFiles_Module "Hover('ReadAgainHit',0)"]
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_TabPrev]
+Meter=String
+FontFace=5x5 Rounded
+FontSize=6.4
+FontColor=235,243,249,255
+StringAlign=Center
+AntiAlias=0
+X=21
+Y=72
+W=18
+H=25
+ClipString=1
+Text=<
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_TabPrevHit]
+Meter=Shape
+X=12
+Y=70
+Shape=Rectangle 0,0,18,25 | Fill Color 0,0,0,1 | StrokeWidth 0
+HoverTargets=TabPrev
+LeftMouseUpAction=[!CommandMeasure TextFiles_UI "Step(-1)"]
+ToolTipText=Previous file
+LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
+Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
+ToolTipHidden=1
+MouseOverAction=[!CommandMeasure TextFiles_Module "Hover('TabPrevHit',1)"]
+MouseLeaveAction=[!CommandMeasure TextFiles_Module "Hover('TabPrevHit',0)"]
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_TabNext]
+Meter=String
+FontFace=5x5 Rounded
+FontSize=6.4
+FontColor=235,243,249,255
+StringAlign=Center
+AntiAlias=0
+X=303
+Y=72
+W=18
+H=25
+ClipString=1
+Text=>
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_TabNextHit]
+Meter=Shape
+X=294
+Y=70
+Shape=Rectangle 0,0,18,25 | Fill Color 0,0,0,1 | StrokeWidth 0
+HoverTargets=TabNext
+LeftMouseUpAction=[!CommandMeasure TextFiles_UI "Step(1)"]
+ToolTipText=Next file
+LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
+Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
+ToolTipHidden=1
+MouseOverAction=[!CommandMeasure TextFiles_Module "Hover('TabNextHit',1)"]
+MouseLeaveAction=[!CommandMeasure TextFiles_Module "Hover('TabNextHit',0)"]
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_FileTab1]
+Meter=String
+FontFace=Consolas
+FontSize=9
+FontColor=235,243,249,255
+StringAlign=Left
+AntiAlias=0
+X=37
+Y=74
+W=79
+H=20
+Text=
+ClipString=1
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_FileUnderline1]
+Meter=Shape
+X=33
+Y=96
+Shape=Rectangle 0,0,83,1 | Fill Color 142,239,194,185 | StrokeWidth 0
+Hidden=1
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_FileHit1]
+Meter=Shape
+X=33
+Y=70
+Shape=Rectangle 0,0,83,26 | Fill Color 0,0,0,1 | StrokeWidth 0
+HoverTargets=FileTab1
+LeftMouseUpAction=[!CommandMeasure TextFiles_UI "Select(1)"]
+Hidden=1
+LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
+Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
+ToolTipHidden=1
+MouseOverAction=[!CommandMeasure TextFiles_Module "Hover('FileHit1',1)"]
+MouseLeaveAction=[!CommandMeasure TextFiles_Module "Hover('FileHit1',0)"]
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_FileTab2]
+Meter=String
+FontFace=Consolas
+FontSize=9
+FontColor=235,243,249,255
+StringAlign=Left
+AntiAlias=0
+X=124
+Y=74
+W=79
+H=20
+Text=
+ClipString=1
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_FileUnderline2]
+Meter=Shape
+X=120
+Y=96
+Shape=Rectangle 0,0,83,1 | Fill Color 142,239,194,185 | StrokeWidth 0
+Hidden=1
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_FileHit2]
+Meter=Shape
+X=120
+Y=70
+Shape=Rectangle 0,0,83,26 | Fill Color 0,0,0,1 | StrokeWidth 0
+HoverTargets=FileTab2
+LeftMouseUpAction=[!CommandMeasure TextFiles_UI "Select(2)"]
+Hidden=1
+LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
+Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
+ToolTipHidden=1
+MouseOverAction=[!CommandMeasure TextFiles_Module "Hover('FileHit2',1)"]
+MouseLeaveAction=[!CommandMeasure TextFiles_Module "Hover('FileHit2',0)"]
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_FileTab3]
+Meter=String
+FontFace=Consolas
+FontSize=9
+FontColor=235,243,249,255
+StringAlign=Left
+AntiAlias=0
+X=211
+Y=74
+W=79
+H=20
+Text=
+ClipString=1
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_FileUnderline3]
+Meter=Shape
+X=207
+Y=96
+Shape=Rectangle 0,0,83,1 | Fill Color 142,239,194,185 | StrokeWidth 0
+Hidden=1
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_FileHit3]
+Meter=Shape
+X=207
+Y=70
+Shape=Rectangle 0,0,83,26 | Fill Color 0,0,0,1 | StrokeWidth 0
+HoverTargets=FileTab3
+LeftMouseUpAction=[!CommandMeasure TextFiles_UI "Select(3)"]
+Hidden=1
+LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
+Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
+ToolTipHidden=1
+MouseOverAction=[!CommandMeasure TextFiles_Module "Hover('FileHit3',1)"]
+MouseLeaveAction=[!CommandMeasure TextFiles_Module "Hover('FileHit3',0)"]
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_PreviewLine1]
+Meter=String
+FontFace=Consolas
+FontSize=9
+FontColor=235,243,249,255
+StringAlign=Left
+X=16
+Y=105
+W=291
+H=16
+Text=
+ClipString=1
+AntiAlias=1
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_PreviewLine2]
+Meter=String
+FontFace=Consolas
+FontSize=9
+FontColor=235,243,249,255
+StringAlign=Left
+X=16
+Y=121
+W=291
+H=16
+Text=
+ClipString=1
+AntiAlias=1
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_PreviewLine3]
+Meter=String
+FontFace=Consolas
+FontSize=9
+FontColor=235,243,249,255
+StringAlign=Left
+X=16
+Y=137
+W=291
+H=16
+Text=
+ClipString=1
+AntiAlias=1
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_PreviewLine4]
+Meter=String
+FontFace=Consolas
+FontSize=9
+FontColor=235,243,249,255
+StringAlign=Left
+X=16
+Y=153
+W=291
+H=16
+Text=
+ClipString=1
+AntiAlias=1
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_PreviewLine5]
+Meter=String
+FontFace=Consolas
+FontSize=9
+FontColor=235,243,249,255
+StringAlign=Left
+X=16
+Y=169
+W=291
+H=16
+Text=
+ClipString=1
+AntiAlias=1
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_PreviewLine6]
+Meter=String
+FontFace=Consolas
+FontSize=9
+FontColor=235,243,249,255
+StringAlign=Left
+X=16
+Y=185
+W=291
+H=16
+Text=
+ClipString=1
+AntiAlias=1
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_PreviewLine7]
+Meter=String
+FontFace=Consolas
+FontSize=9
+FontColor=235,243,249,255
+StringAlign=Left
+X=16
+Y=201
+W=291
+H=16
+Text=
+ClipString=1
+AntiAlias=1
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_PreviewLine8]
+Meter=String
+FontFace=Consolas
+FontSize=9
+FontColor=235,243,249,255
+StringAlign=Left
+X=16
+Y=217
+W=291
+H=16
+Text=
+ClipString=1
+AntiAlias=1
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_PreviewLine9]
+Meter=String
+FontFace=Consolas
+FontSize=9
+FontColor=235,243,249,255
+StringAlign=Left
+X=16
+Y=233
+W=291
+H=16
+Text=
+ClipString=1
+AntiAlias=1
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_PreviewHint]
+Meter=String
+FontFace=5x5 Rounded
+FontSize=6.7
+StringAlign=Center
+AntiAlias=0
+X=162
+Y=142
+W=295
+H=30
+ClipString=1
+Text=OPEN A FILE OR START A NOTE
+FontColor=139,159,171,255
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_PreviewPosition]
+Meter=String
+FontFace=Consolas
+FontSize=7
+StringAlign=Right
+AntiAlias=0
+X=306
+Y=256
+W=240
+H=20
+ClipString=1
+Text=
+FontColor=139,159,171,255
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_PreviewScroll]
+Meter=Shape
+X=12
+Y=102
+Shape=Rectangle 0,0,300,150 | Fill Color 0,0,0,1 | StrokeWidth 0
+MouseScrollUpAction=[!CommandMeasure TextFiles_UI "Scroll(-1)"]
+MouseScrollDownAction=[!CommandMeasure TextFiles_UI "Scroll(1)"]
+LeftMouseDoubleClickAction=[!CommandMeasure TextFiles_UI "Editor('edit')"]
+LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
+Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
+ToolTipHidden=1
+MouseOverAction=[!CommandMeasure TextFiles_Module "Hover('PreviewScroll',1)"]
+MouseLeaveAction=[!CommandMeasure TextFiles_Module "Hover('PreviewScroll',0)"]
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_DockMenu]
+Measure=Plugin
+Plugin=RunCommand
+Program=#@#PixelDeck.exe
+Parameter=deck-menu widget 0 0 32 32 324 144 Clock Clock
+State=Hide
+OutputType=UTF8
+Timeout=-1
+UpdateDivider=-1
+Group=TextFiles_Measures

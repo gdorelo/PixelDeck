@@ -10,7 +10,7 @@ function Save-Skin([string]$path,[string]$text) {
         if($text -notmatch '(?m)^DynamicWindowSize='){$text=$text.Replace('[Rainmeter]',"[Rainmeter]`nDynamicWindowSize=1")}
         $text=[regex]::Replace($text,'(?ms)^\[([^\]]+)\]\r?\n(.*?)(?=^\[|\z)',{param($m)
             $body=$m.Groups[2].Value;$id=$m.Groups[1].Value
-            if($body -match '(?m)^Meter=String\r?$' -and $id -notlike 'Forecast*' -and $id -ne 'WeatherUnit') {
+            if($body -match '(?m)^Meter=String\r?$' -and $id -notmatch '^(Forecast|FileTab|PreviewLine)' -and $id -ne 'WeatherUnit') {
                 $policy=if($id -in @('ModuleTitle','InputHeading')){'heading'}elseif($id -in @('MeterTitle','MeterArtist')){'center'}elseif($body -match '(?m)^StringAlign=Left\r?$'){'flex'}else{''}
                 $x=[regex]::Match($body,'(?m)^X=(-?\d+(?:\.\d+)?)\r?$').Groups[1].Value
                 if($policy -and $x -ne '') {return $m.Value.TrimEnd()+"`nSuiteAlign=$policy`nSuiteBaseX=$x`n`n"}
@@ -67,7 +67,7 @@ function Save-Skin([string]$path,[string]$text) {
             $body=[regex]::Replace($m.Groups[2].Value,'(?m)^FontColor=.*$','FontColor=132,137,144,255');return '['+$m.Groups[1].Value+"]`n"+$body.TrimEnd()+"`nHidden=1`n`n"
         })
         $text=$text.Replace('Version=0.8.0','Version=0.18.1')
-        if($text -match '(?m)^ModuleName=(Discord|Audio|Services|Actions|Clock|Weather|NowPlaying|System)\r?$'){
+        if($text -match '(?m)^ModuleName=(Discord|Audio|Services|Actions|Clock|Weather|NowPlaying|System|TextFiles)\r?$'){
             $text=[regex]::Replace($text,'(?ms)^\[WidgetMenuHit\]\r?\n(.*?)(?=^\[|\z)',{param($m) '[WidgetMenuHit]'+"`n"+[regex]::Replace($m.Groups[1].Value,'(?m)^LeftMouseUpAction=.*$','LeftMouseUpAction=[!CommandMeasure Module "DockMenu()"]')})
             $text=[regex]::Replace($text,'(?ms)^\[PopHit\]\r?\n(.*?)(?=^\[|\z)',{param($m) '[PopHit]'+"`n"+$m.Groups[1].Value.TrimEnd()+"`nRightMouseUpAction=[!CommandMeasure Module `"DockMenu()`"]`n`n"})
             $text+="`n[DockMenu]`nMeasure=Plugin`nPlugin=RunCommand`nProgram=#@#PixelDeck.exe`nParameter=deck-menu widget 0 0 32 32 324 144 Clock Clock`nState=Hide`nOutputType=UTF8`nTimeout=-1`nUpdateDivider=-1`n"
@@ -747,8 +747,9 @@ Save-Skin (Join-Path $root 'Tooltip\Tooltip.ini') $tip
 # Docked widgets are meters in the dashboard's one native window. The same
 # definitions still produce independent skins for pop-outs.
 . (Join-Path $PSScriptRoot 'Generate-System.ps1')
+. (Join-Path $PSScriptRoot 'Generate-TextFiles.ps1')
 . (Join-Path $PSScriptRoot 'Generate-Visualizer.ps1')
-$moduleNames=@('Discord','Audio','Services','Actions','Clock','Weather','NowPlaying','ScreenModes','System')
+$moduleNames=@('Discord','Audio','Services','Actions','Clock','Weather','NowPlaying','ScreenModes','System','TextFiles')
 $docked=[Text.StringBuilder]::new()
 $hints=[Text.StringBuilder]::new()
 foreach($name in $moduleNames) {

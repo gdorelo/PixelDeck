@@ -22,8 +22,9 @@ Add-Type -AssemblyName System.Windows.Forms
 $workArea=[Windows.Forms.Screen]::PrimaryScreen.WorkingArea
 if(-not $existed -or $PSBoundParameters.ContainsKey('X')) { $X=[math]::Max($workArea.Left,[math]::Min([int]$X,$workArea.Right-1020)) }
 if(-not $existed -or $PSBoundParameters.ContainsKey('Y')) { $Y=[math]::Max($workArea.Top,[math]::Min([int]$Y,$workArea.Bottom-766)) }
-$moduleNames=@('Discord','Audio','Services','Actions','Clock','Weather','NowPlaying','System')
+$moduleNames=@('Discord','Audio','Services','Actions','Clock','Weather','NowPlaying','System','TextFiles')
 $newSystem=-not(Test-Path -LiteralPath (Join-Path $skinRoot 'Modules\System'))
+$newTextFiles=-not(Test-Path -LiteralPath (Join-Path $skinRoot 'Modules\TextFiles'))
 $newModules=-not (Test-Path -LiteralPath (Join-Path $skinRoot 'Modules'))
 $newTooltip=-not (Test-Path -LiteralPath (Join-Path $skinRoot 'Tooltip'))
 $newDocks=-not (Test-Path -LiteralPath (Join-Path $skinRoot 'Docks'))
@@ -68,6 +69,10 @@ foreach ($sourceItem in Get-ChildItem -LiteralPath $sourceResources -Recurse -Fi
     $relative=$sourceItem.FullName.Substring($sourceResources.Length+1)
     $targetItem=Join-Path $targetResources $relative
     if ($relative -in @('Config.json','Layout.inc') -and (Test-Path -LiteralPath $targetItem)) { continue }
+    # Rainmeter can keep a font mapped after its skins unload.
+    if ($sourceItem.Extension -in @('.ttf','.otf') -and (Test-Path -LiteralPath $targetItem)) {
+        if ((Get-FileHash -LiteralPath $sourceItem.FullName).Hash -eq (Get-FileHash -LiteralPath $targetItem).Hash) { continue }
+    }
     New-Item -ItemType Directory -Path (Split-Path $targetItem) -Force | Out-Null
     Copy-Item -LiteralPath $sourceItem.FullName -Destination $targetItem -Force
 }
@@ -90,6 +95,14 @@ $sourceDocks=Join-Path $PSScriptRoot 'Docks'
 foreach($dockFile in Get-ChildItem -LiteralPath $sourceDocks -Recurse -File){$target=Join-Path (Join-Path $skinRoot 'Docks') $dockFile.FullName.Substring($sourceDocks.Length+1);New-Item -ItemType Directory -Path (Split-Path $target) -Force | Out-Null;Copy-Item -LiteralPath $dockFile.FullName -Destination $target -Force}
 & (Join-Path $targetResources 'PixelDeck.exe') 'dock-setup'
 if($LASTEXITCODE -ne 0){throw 'Dock layout migration failed.'}
+$text=[IO.File]::ReadAllText($layoutFile)
+$textDefaults=@()
+if($text -notmatch '(?m)^TextFilesDock='){
+    $dock=if($text -match '(?m)^Dock3Enabled=1\r?$'){3}elseif($text -match '(?m)^Dock2Enabled=1\r?$'){2}else{1}
+    $textDefaults+="TextFilesDock=$dock"
+}
+if($text -notmatch '(?m)^TextFilesDocked='){$textDefaults+='TextFilesDocked=1'}
+if($textDefaults.Count){[IO.File]::AppendAllText($layoutFile,"`r`n"+($textDefaults -join "`r`n")+"`r`n")}
 & (Join-Path $targetResources 'PixelDeck.exe') 'crisp' 'prepare'
 if($LASTEXITCODE -ne 0){throw 'Pixel sprite preparation failed.'}
 $newLayout=Get-Content -LiteralPath (Join-Path $targetResources 'Layout.inc') -Raw
@@ -116,7 +129,7 @@ if(Test-Path -LiteralPath (Join-Path $saverPackage 'PixelDeckSaver.exe')) {
     $saverSkin=Join-Path (Split-Path $skinRoot) 'PixelDeckSaver';New-Item -ItemType Directory -Path $saverSkin -Force | Out-Null
     Copy-Item -Path (Join-Path $saverPackage 'rainmeter\*') -Destination $saverSkin -Recurse -Force
 }
-if (-not $existed -or $newModules -or $newTooltip -or $newDocks -or $newSystem) { & $rainmeterExe '!RefreshApp'; Start-Sleep -Milliseconds 1000 }
+if (-not $existed -or $newModules -or $newTooltip -or $newDocks -or $newSystem -or $newTextFiles) { & $rainmeterExe '!RefreshApp'; Start-Sleep -Milliseconds 1000 }
 $workProfile=Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'PixelDeck\work-displays.json'
 if (-not (Test-Path -LiteralPath $workProfile)) { & (Join-Path $targetResources 'PixelDeck.exe') 'display' 'save'; if ($LASTEXITCODE -ne 0) { Write-Warning 'Work layout was not saved. Enable your work monitors, then save from the widget menu.' } }
 & $rainmeterExe '!ActivateConfig' 'PixelDeck' 'PixelDeck.ini'
