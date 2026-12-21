@@ -39,15 +39,29 @@ function Update()
     if not active then return 0 end
     local f=io.open(fileName,'rb');local line=''
     if f then line=f:read(128) or '';f:close() end
-    local stamp,status,t,mic,out=line:match('^(%d+)|([%a ]+)|(%d+)|(%d+)|(%d+)$')
+    local stamp,status,t,mic,out,result,filename=line:match('^(%d+)|([%a ]+)|(%d+)|(%d+)|(%d+)|?(%a*)|?([%d%-]*)$')
     if not names[status] or math.abs(os.time()-tonumber(stamp))>9 then status='Offline';t=0 end
     local recording=status=='Dictating' or status=='Recording call'
-    if not recording and last==status then return 0 end
-    last=status;mode=status;t=tonumber(t)
-    opt('RecordStatus','Text',status=='Ready' and 'WHISPER READY' or names[status] or 'OFFLINE')
-    opt('RecordTime','Text',string.format('%02d:%02d',math.floor(t/60),t%60))
+    local signature=status..(result or '')..(filename or '')
+    if not recording and last==signature then return 0 end
+    last=signature;mode=status;t=tonumber(t)
+    local messages={saved='SAVED',copied='COPIED',retry='COPY FAILED',empty='NO SPEECH',unsaved='NOT SAVED',missing='FILE MISSING'}
+    local message=status=='Ready' and messages[result]
+    local hasFile=message and filename~=''
+    local canCopy=message and result~='empty'
+    local row=math.floor(height/2-8)
+    for _,id in ipairs({'Reveal','RevealHit','Copy','CopyHit'}) do
+        local show=canCopy and (hasFile or id~='RevealHit')
+        skin:Bang(show and '!ShowMeter' or '!HideMeter',id)
+        opt(id,'Y',id:find('Hit') and row-2 or row)
+    end
+    opt('Reveal','Text',hasFile and 'Whisper Transcripts/Dictations' or 'In memory only - copy now')
+    opt('Copy','Text',result=='copied' and 'DONE' or 'COPY')
+    opt('RecordStatus','Text',message or status=='Ready' and 'WHISPER READY' or names[status] or 'OFFLINE')
+    local savedTime=hasFile and filename:match('^%d+%-(%d%d%d%d%d%d)%-')
+    opt('RecordTime','Text',savedTime and savedTime:sub(1,2)..':'..savedTime:sub(3,4) or string.format('%02d:%02d',math.floor(t/60),t%60))
     opt('Shortcut','Y',math.floor(height/2-8))
-    skin:Bang(status=='Ready' and '!ShowMeter' or '!HideMeter','Shortcut')
+    skin:Bang(status=='Ready' and not canCopy and '!ShowMeter' or '!HideMeter','Shortcut')
     opt('SignalDot','Shape','Rectangle 0,0,7,7 | Fill Color '..(recording and '248,116,121,255' or status=='Ready' and '142,239,194,255' or '139,159,171,180')..' | StrokeWidth 0')
     opt('Dictate','Text',status=='Dictating' and 'STOP' or 'DICTATE')
     opt('Call','Text',status=='Recording call' and 'STOP' or 'CALL')
@@ -63,7 +77,7 @@ function Update()
         local v=samples[#samples-37+i] or 0
         local size=math.floor(v*(height-126)/2)*2+2
         local color=v>0 and '142,239,194,245' or '139,159,171,120'
-        if status=='Ready' and i>=9 and i<=29 then color='139,159,171,0' end
+        if canCopy or status=='Ready' and i>=9 and i<=29 then color='139,159,171,0' end
         opt('Sample'..i,'Y',math.floor((height+6-size)/2))
         opt('Sample'..i,'Shape','Rectangle 0,0,5,'..size..' | Fill Color '..color..' | StrokeWidth 0')
     end

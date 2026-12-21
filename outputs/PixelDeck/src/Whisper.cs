@@ -11,7 +11,7 @@ internal static partial class Program {
             if(Directory.Exists(folder))Process.Start(new ProcessStartInfo(folder){UseShellExecute=true});
             return;
         }
-        if(action!="dictate" && action!="call" && action!="stop" && action!="file")throw new ArgumentException("Unknown Whisper action.");
+        if(action!="dictate" && action!="call" && action!="stop" && action!="file" && action!="copy" && action!="reveal")throw new ArgumentException("Unknown Whisper action.");
         try{
             using(var signal=EventWaitHandle.OpenExisting(@"Local\PixelDeck.Whisper."+action))signal.Set();
         }catch(WaitHandleCannotBeOpenedException){Say("ERROR","Local Whisper is offline.");}

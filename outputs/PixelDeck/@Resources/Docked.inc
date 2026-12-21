@@ -9830,7 +9830,7 @@ Y=122
 Shape=Rectangle 0,0,82,30 | Fill Color 0,0,0,1 | StrokeWidth 0
 HoverTargets=Dictate
 LeftMouseUpAction=[!CommandMeasure Whisper_UI "Action('dictate')"]
-ToolTipText=Start or stop local dictation. Keep focus on your input.
+ToolTipText=Record to Whisper Transcripts / Dictations. Stop to save and copy.
 LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
 Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
 ToolTipHidden=1
@@ -9944,6 +9944,84 @@ Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
 ToolTipHidden=1
 MouseOverAction=[!CommandMeasure Whisper_Module "Hover('HistoryHit',1)"]
 MouseLeaveAction=[!CommandMeasure Whisper_Module "Hover('HistoryHit',0)"]
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Reveal]
+Meter=String
+FontFace=Consolas
+FontSize=8
+StringAlign=Left
+X=16
+Y=77
+W=218
+H=24
+ClipString=1
+Text=
+Hidden=1
+AntiAlias=1
+FontColor=139,159,171,255
+SuiteAlign=flex
+SuiteBaseX=16
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Copy]
+Meter=String
+FontFace=5x5 Rounded
+FontSize=7
+StringAlign=Center
+AntiAlias=0
+X=274
+Y=77
+W=72
+H=27
+ClipString=1
+Text=COPY
+Hidden=1
+FontColor=142,239,194,255
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_RevealHit]
+Meter=Shape
+X=13
+Y=75
+Shape=Rectangle 0,0,220,26 | Fill Color 0,0,0,1 | StrokeWidth 0
+Hidden=1
+HoverTargets=Reveal
+ToolTipText=Show saved file in Whisper Transcripts / Dictations
+LeftMouseUpAction=[!CommandMeasure Whisper_UI "Action('reveal')"]
+LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
+Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
+ToolTipHidden=1
+MouseOverAction=[!CommandMeasure Whisper_Module "Hover('RevealHit',1)"]
+MouseLeaveAction=[!CommandMeasure Whisper_Module "Hover('RevealHit',0)"]
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_CopyHit]
+Meter=Shape
+X=237
+Y=75
+Shape=Rectangle 0,0,74,26 | Fill Color 0,0,0,1 | StrokeWidth 0
+Hidden=1
+HoverTargets=Copy
+ToolTipText=Copy the last dock dictation to the clipboard
+LeftMouseUpAction=[!CommandMeasure Whisper_UI "Action('copy')"]
+LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
+Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
+ToolTipHidden=1
+MouseOverAction=[!CommandMeasure Whisper_Module "Hover('CopyHit',1)"]
+MouseLeaveAction=[!CommandMeasure Whisper_Module "Hover('CopyHit',0)"]
 Group=Whisper_Meters
 UpdateDivider=4
 Container=Whisper_Container
