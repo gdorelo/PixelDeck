@@ -158,6 +158,29 @@ internal static partial class Program {
             Thread.Sleep(1);
         }
     }
+    static Point DockDropPosition(Rectangle dock,Rectangle work,bool fullHeight,Rectangle[] otherDocks) {
+        int right=Math.Max(work.Left,work.Right-dock.Width);
+        int bottom=Math.Max(work.Top,work.Bottom-dock.Height);
+        int x=Math.Max(work.Left,Math.Min(dock.Left,right));
+        int y=fullHeight?work.Top:Math.Max(work.Top,Math.Min(dock.Top,bottom));
+        int height=fullHeight?work.Height:Math.Min(dock.Height,work.Bottom-y);
+        var footprint=new Rectangle(x,y,dock.Width,height);
+        var neighbours=otherDocks.Where(other=>other.IntersectsWith(work)&&other.Top<footprint.Bottom&&other.Bottom>footprint.Top).ToArray();
+        if(neighbours.Any(other=>other.IntersectsWith(footprint))){
+            const int gap=8;
+            x=neighbours.SelectMany(other=>new[]{other.Left-dock.Width-gap,other.Right+gap})
+                .Concat(new[]{work.Left,right}).Distinct()
+                .Where(left=>left>=work.Left&&left<=right)
+                .Where(left=>!neighbours.Any(other=>other.IntersectsWith(new Rectangle(left,y,dock.Width,height))))
+                .OrderBy(left=>Math.Abs(left-x)).DefaultIfEmpty(x).First();
+        }
+        return new Point(x,y);
+    }
+    static void SettleDroppedDock(GestureWindow dock,Rectangle work,bool fullHeight,Rectangle[] otherDocks) {
+        Rectangle actual=WindowRectangle(dock.Handle);
+        Point drop=DockDropPosition(actual,work,fullHeight,otherDocks);
+        if(drop!=actual.Location)PositionGroup(new[]{dock},new Point(drop.X-dock.Bounds.X,drop.Y-dock.Bounds.Y));
+    }
     static void WidgetGesture(string name) {
         if(!GestureNames.Contains(name))throw new ArgumentException("Unknown widget.");
         using(var mutex=new Mutex(false,"Local\\PixelDeck-Gesture")) {
@@ -173,11 +196,13 @@ internal static partial class Program {
                 var ids=new HashSet<string>(group.Select(w=>w.Name));var targets=windows.Where(w=>!ids.Contains(w.Key)).ToDictionary(w=>w.Key,w=>w.Value.Bounds);
                 Rectangle bounds=GroupBounds(group);Point previous=Point.Empty;string glow=null;var watch=Stopwatch.StartNew();var motion=new SnapMotion();double lastFrame=0;bool moved=false;
                 var screens=Screen.AllScreens.Select(s=>s.Bounds).ToArray();var gate=new MonitorSnapGate(bounds,screens);
-                bool tallDock=group.Length==1 && IsDock(name) && LayoutValue(DockLayout(),"Dock"+DockId(name)+"FullHeight",0)==1;
+                bool singleDock=group.Length==1&&IsDock(name);
+                bool tallDock=singleDock&&LayoutValue(DockLayout(),"Dock"+DockId(name)+"FullHeight",0)==1;
+                bool cancelled=false;
                 GestureBatch(group.Select(w=>GestureCall(w.Name,"BeginDrag()")));
                 try{
                     while(GetAsyncKeyState(1)<0 && watch.ElapsedMilliseconds<60000){
-                        if(GetAsyncKeyState(27)<0){PositionGroup(group,Point.Empty);break;}
+                        if(GetAsyncKeyState(27)<0){cancelled=true;PositionGroup(group,Point.Empty);break;}
                         PointerPoint pointer;GetPhysicalCursorPos(out pointer);Point rawDelta=new Point(pointer.x-start.x,pointer.y-start.y),delta=rawDelta;
                         if(tallDock){Rectangle destination=bounds;destination.Offset(rawDelta.X,0);rawDelta.Y=MonitorRectangle(destination,true).Top-bounds.Top;delta=rawDelta;}
                         if(!moved && Math.Abs(rawDelta.X)<4 && Math.Abs(rawDelta.Y)<4){Thread.Sleep(8);continue;}moved=true;
@@ -195,9 +220,18 @@ internal static partial class Program {
                         if(delta!=previous){PositionGroup(group,delta);previous=delta;}
                         Thread.Sleep(8);
                     }
+                    // While dragging a dock can cross a seam. At release keep the header
+                    // and the full width inside the monitor where the pointer dropped it.
+                    PointerPoint release;
+                    if(moved&&!cancelled&&singleDock&&GetPhysicalCursorPos(out release)){
+                        Rectangle work=MonitorRectangle(new Rectangle(release.x,release.y,1,1),true);
+                        Rectangle[] others=GetAsyncKeyState(18)<0?new Rectangle[0]:GestureWindows()
+                            .Where(w=>w.Key!=name&&IsDock(w.Key)).Select(w=>w.Value.Bounds).ToArray();
+                        SettleDroppedDock(group[0],work,tallDock,others);
+                    }
                 }finally{
                     // The last IPC batch already updated Rainmeter's coordinates.
-                    // Do not issue another move on release.
+                    // Persist them only after the dock's final placement.
                     FinishWidgetGesture(group,glow,moved,selected,windows);
                 }
                 Say("OK","Widget group moved");

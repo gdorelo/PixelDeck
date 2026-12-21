@@ -5,8 +5,10 @@ local page,pageCount=1,1
 local pendingWidth,pendingHeight
 local pendingFull,resizing,resizeVisible
 local widgetPages={}
-local dockHovered,headerVisible=false,nil
-local headerIds={'Title','ThemePicker','ThemePickerHit','BackgroundToggle','BackgroundToggleHit','AlignmentPicker','AlignmentPickerHit','Settings','SettingsHit'}
+local dockHovered,emptyDock=false,false
+local headerVisible,titleVisible
+local positionReady=false
+local headerIds={'ThemePicker','ThemePickerHit','BackgroundToggle','BackgroundToggleHit','AlignmentPicker','AlignmentPickerHit','Settings','SettingsHit'}
 local function option(meter,k,value) SKIN:Bang('!SetOption',meter,k,tostring(value)) end
 local function headerChrome(state)
     if not suite then return end
@@ -14,6 +16,8 @@ local function headerChrome(state)
     local resizeShow=dockHovered or dragging or resizing or false
     if resizeShow~=resizeVisible then resizeVisible=resizeShow;SKIN:Bang('!CommandMeasure','FX',"Chrome('ResizeGrip',"..(resizeShow and 1 or 0)..")") end
     local show=state[key..'HeaderHover']==0 or dockHovered or dragging or false
+    local showTitle=show or (emptyDock and state.NoBackground==1)
+    if showTitle~=titleVisible then titleVisible=showTitle;SKIN:Bang('!CommandMeasure','FX',"Chrome('Title',"..(showTitle and 1 or 0)..")") end
     if show==headerVisible then return end
     headerVisible=show
     for _,meter in ipairs(headerIds) do if SKIN:GetMeter(meter) then SKIN:Bang('!CommandMeasure','FX',"Chrome('"..meter.."',"..(show and 1 or 0)..")") end end
@@ -39,10 +43,11 @@ end
 function Initialize()
     local raw=getfenv(1).SKIN;SKIN=dofile(raw:GetVariable('@')..'Theme.lua').new(raw).skin
     suite=dofile(raw:GetVariable('@')..'Suite.lua');id=tonumber(SKIN:GetVariable('DeckId','1'));name=suite.dockName(id);key='Dock'..id;config=suite.dockConfig(id)
-    local state=suite.read();local x=state[key..'X'] or (id==1 and state.DeckX);local y=state[key..'Y'] or (id==1 and state.DeckY)
-    if x and y then SKIN:Bang('!Move',x,y) end
+    local state=suite.read();positionReady=false
     SKIN:Bang('!KeepOnScreen',0);SKIN:Bang('!Draggable',0);SKIN:Bang('!SnapEdges',0);SKIN:Bang('!ZPos',0)
     hover=dofile(raw:GetVariable('@')..'Hover.lua')(SKIN);tick=0;lastLayout=''
+    emptyDock=true
+    for _,widget in ipairs(suite.names) do if owns(widget,state) then emptyDock=false;break end end
     headerChrome(state)
     if id==1 then for _,legacy in ipairs({'PixelTime\\Clock\\HH;MM\\With Date','LargeCleanWeather','MediaControls'}) do if suite.isActive(legacy) then SKIN:Bang('!DeactivateConfig',legacy) end end end
 end
@@ -61,8 +66,14 @@ function Reveal(widget)
     Reflow();Update(true);page=widgetPages[widget] or 1;Reflow();Update(true)
 end
 function Ready()
+    -- Rainmeter applies its own window position during the first update.
+    -- Restore the saved dock only after the skin is ready to receive the move.
+    local state=suite.read()
+    local x=state[key..'X'] or (id==1 and state.DeckX);local y=state[key..'Y'] or (id==1 and state.DeckY)
+    if x and y then SKIN:Bang('!Move',x,y) end
+    positionReady=true
     suite.ensureTooltip();SKIN:Bang('!CommandMeasure','Motion','Refresh()')
-    if id==1 then local state=suite.read();for other=2,4 do if state['Dock'..other..'Enabled']==1 and not suite.isActive(suite.dockConfig(other)) then SKIN:Bang('!ActivateConfig',suite.dockConfig(other),'Dock'..other..'.ini') end end end
+    if id==1 then for other=2,4 do if state['Dock'..other..'Enabled']==1 and not suite.isActive(suite.dockConfig(other)) then SKIN:Bang('!ActivateConfig',suite.dockConfig(other),'Dock'..other..'.ini') end end end
 end
 function SetBackground(value) suite.write('NoBackground',tonumber(value)==1 and 1 or 0);suite.reflow() end
 function SetOpacity(value) suite.write('BackgroundOpacity',math.max(0,math.min(100,tonumber(value) or 86)));suite.reflow() end
@@ -134,12 +145,12 @@ function Update(layoutOnly)
     if not layoutOnly then tick=tick+1;if id==1 and (tick==1 or tick%12==0) then PollStatus() end end
     local state=suite.read();local workWidth,workHeight,top=area();local full=state[key..'FullHeight']==1
     if pendingFull~=nil then full=pendingFull end
-    headerChrome(state)
-    if full and not dragging and math.abs(SKIN:GetY()-top)>1 then SKIN:Bang('!Move',SKIN:GetX(),top);suite.write(key..'Y',top) end
+    if positionReady and full and not dragging and math.abs(SKIN:GetY()-top)>1 then SKIN:Bang('!Move',SKIN:GetX(),top);suite.write(key..'Y',top) end
     local width=math.max(348,math.min(pendingWidth or state[key..'Width'] or 348,workWidth-2))
     local minimum=full and workHeight or pendingHeight or state[key..'Height'] or 64
     local align=state[key..'Align'] or 0;local transparent=state.NoBackground==1;local list={}
     for index,widget in ipairs(suite.order) do if owns(widget,state) then list[#list+1]={name=widget,order=state[widget..'Order'] or index} end end
+    emptyDock=#list==0;headerChrome(state)
     table.sort(list,function(a,b) if a.order==b.order then return a.name<b.name end;return a.order<b.order end)
     if #list==0 then width=348 end
     local signature=width..':'..minimum..':'..workHeight..':'..tostring(full)..':'..align..':'..tostring(transparent)..':'..page..':'..suite.opacity(state)
