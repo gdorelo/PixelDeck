@@ -7193,7 +7193,7 @@ Group=TextFiles_Measures
 
 [TextFiles_ModuleBackground]
 Meter=Shape
-Shape=Rectangle 0,0,324,282 | Fill Color 12,18,24,220 | StrokeWidth 1 | Stroke Color 51,66,77,190
+Shape=Rectangle 0,0,324,328 | Fill Color 12,18,24,220 | StrokeWidth 1 | Stroke Color 51,66,77,190
 MouseOverAction=[!CommandMeasure TextFiles_Module "BodyHover(1)"]
 MouseLeaveAction=[!CommandMeasure TextFiles_Module "BodyHover(0)"]
 Group=TextFiles_Meters
@@ -7206,7 +7206,7 @@ Meter=Image
 ImageName=#@#Icons\separator.png
 ImageTint=142,239,194,255
 X=12
-Y=281
+Y=327
 W=300
 H=1
 Hidden=1
@@ -7340,12 +7340,24 @@ EmbeddedName=TextFiles
 Measure=Plugin
 Plugin=RunCommand
 Program=#@#PixelDeck.exe
-Parameter=text-files view 0 0
+Parameter=text-files tabs 0
 State=Hide
 OutputType=UTF8
 Timeout=8000
 UpdateDivider=-1
 FinishAction=[!CommandMeasure TextFiles_UI "PreviewReady()"]
+Group=TextFiles_Measures
+
+
+[TextFiles_TextReader]
+Measure=Plugin
+Plugin=RunCommand
+Program=#@#PixelDeck.exe
+State=Hide
+OutputType=UTF8
+Timeout=-1
+UpdateDivider=-1
+FinishAction=[!CommandMeasure TextFiles_UI "ReaderDone()"]
 Group=TextFiles_Measures
 
 
@@ -7362,6 +7374,82 @@ FinishAction=[!CommandMeasure TextFiles_UI "EditorDone()"]
 Group=TextFiles_Measures
 
 
+[TextFiles_Smaller]
+Meter=String
+FontFace=5x5 Rounded
+FontSize=6.4
+FontColor=235,243,249,255
+StringAlign=Center
+AntiAlias=0
+X=246
+Y=40
+W=32
+H=25
+ClipString=1
+Text=A-
+Hidden=1
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_SmallerHit]
+Meter=Shape
+X=230
+Y=38
+Shape=Rectangle 0,0,32,25 | Fill Color 0,0,0,1 | StrokeWidth 0
+HoverTargets=Smaller
+LeftMouseUpAction=[!CommandMeasure TextFiles_UI "Zoom(-1)"]
+ToolTipText=Smaller text
+Hidden=1
+LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
+Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
+ToolTipHidden=1
+MouseOverAction=[!CommandMeasure TextFiles_Module "Hover('SmallerHit',1)"]
+MouseLeaveAction=[!CommandMeasure TextFiles_Module "Hover('SmallerHit',0)"]
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_Larger]
+Meter=String
+FontFace=5x5 Rounded
+FontSize=6.4
+FontColor=235,243,249,255
+StringAlign=Center
+AntiAlias=0
+X=300
+Y=40
+W=32
+H=25
+ClipString=1
+Text=A+
+Hidden=1
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_LargerHit]
+Meter=Shape
+X=284
+Y=38
+Shape=Rectangle 0,0,32,25 | Fill Color 0,0,0,1 | StrokeWidth 0
+HoverTargets=Larger
+LeftMouseUpAction=[!CommandMeasure TextFiles_UI "Zoom(1)"]
+ToolTipText=Larger text
+Hidden=1
+LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
+Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
+ToolTipHidden=1
+MouseOverAction=[!CommandMeasure TextFiles_Module "Hover('LargerHit',1)"]
+MouseLeaveAction=[!CommandMeasure TextFiles_Module "Hover('LargerHit',0)"]
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
 [TextFiles_OpenFile]
 Meter=String
 FontFace=5x5 Rounded
@@ -7369,12 +7457,13 @@ FontSize=6.4
 FontColor=235,243,249,255
 StringAlign=Center
 AntiAlias=0
-X=44
+X=36
 Y=40
-W=65
+W=52
 H=25
 ClipString=1
 Text=OPEN
+Hidden=1
 Group=TextFiles_Meters
 UpdateDivider=4
 Container=TextFiles_Container
@@ -7382,12 +7471,13 @@ Container=TextFiles_Container
 
 [TextFiles_OpenFileHit]
 Meter=Shape
-X=12
+X=10
 Y=38
-Shape=Rectangle 0,0,65,25 | Fill Color 0,0,0,1 | StrokeWidth 0
+Shape=Rectangle 0,0,52,25 | Fill Color 0,0,0,1 | StrokeWidth 0
 HoverTargets=OpenFile
 LeftMouseUpAction=[!CommandMeasure TextFiles_UI "Editor('open')"]
 ToolTipText=Open one or more text files
+Hidden=1
 LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
 Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
 ToolTipHidden=1
@@ -7405,12 +7495,13 @@ FontSize=6.4
 FontColor=235,243,249,255
 StringAlign=Center
 AntiAlias=0
-X=112
+X=85
 Y=40
-W=61
+W=42
 H=25
 ClipString=1
 Text=NEW
+Hidden=1
 Group=TextFiles_Meters
 UpdateDivider=4
 Container=TextFiles_Container
@@ -7418,12 +7509,13 @@ Container=TextFiles_Container
 
 [TextFiles_NewFileHit]
 Meter=Shape
-X=82
+X=64
 Y=38
-Shape=Rectangle 0,0,61,25 | Fill Color 0,0,0,1 | StrokeWidth 0
+Shape=Rectangle 0,0,42,25 | Fill Color 0,0,0,1 | StrokeWidth 0
 HoverTargets=NewFile
-LeftMouseUpAction=[!CommandMeasure TextFiles_UI "Editor('new')"]
+LeftMouseUpAction=[!CommandMeasure TextFiles_UI "Editor('create')"]
 ToolTipText=Start a new plain-text note
+Hidden=1
 LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
 Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
 ToolTipHidden=1
@@ -7441,12 +7533,13 @@ FontSize=6.4
 FontColor=235,243,249,255
 StringAlign=Center
 AntiAlias=0
-X=180
+X=131
 Y=40
-W=65
+W=50
 H=25
 ClipString=1
-Text=EDIT
+Text=SAVE
+Hidden=1
 Group=TextFiles_Meters
 UpdateDivider=4
 Container=TextFiles_Container
@@ -7454,12 +7547,13 @@ Container=TextFiles_Container
 
 [TextFiles_EditFileHit]
 Meter=Shape
-X=148
+X=106
 Y=38
-Shape=Rectangle 0,0,65,25 | Fill Color 0,0,0,1 | StrokeWidth 0
+Shape=Rectangle 0,0,50,25 | Fill Color 0,0,0,1 | StrokeWidth 0
 HoverTargets=EditFile
-LeftMouseUpAction=[!CommandMeasure TextFiles_UI "Editor('edit')"]
-ToolTipText=Open the selected file in the tabbed editor
+LeftMouseUpAction=[!CommandMeasure TextFiles_UI "SaveInline()"]
+ToolTipText=Save edits (Ctrl+S). Ctrl+Shift+S saves a copy.
+Hidden=1
 LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
 Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
 ToolTipHidden=1
@@ -7477,12 +7571,13 @@ FontSize=6.4
 FontColor=235,243,249,255
 StringAlign=Center
 AntiAlias=0
-X=265
+X=192
 Y=40
-W=94
+W=72
 H=25
 ClipString=1
 Text=REFRESH
+Hidden=1
 Group=TextFiles_Meters
 UpdateDivider=4
 Container=TextFiles_Container
@@ -7490,12 +7585,13 @@ Container=TextFiles_Container
 
 [TextFiles_ReadAgainHit]
 Meter=Shape
-X=218
+X=156
 Y=38
-Shape=Rectangle 0,0,94,25 | Fill Color 0,0,0,1 | StrokeWidth 0
+Shape=Rectangle 0,0,72,25 | Fill Color 0,0,0,1 | StrokeWidth 0
 HoverTargets=ReadAgain
 LeftMouseUpAction=[!CommandMeasure TextFiles_UI "RefreshPreview()"]
-ToolTipText=Read the saved text and tab list again
+ToolTipText=Refresh tabs and keep drafts. Ctrl+Shift+R to discard edits.
+Hidden=1
 LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
 Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
 ToolTipHidden=1
@@ -7578,16 +7674,27 @@ UpdateDivider=4
 Container=TextFiles_Container
 
 
+[TextFiles_TabTint1]
+Meter=Shape
+X=33
+Y=70
+Shape=Rectangle 0,0,83,24 | Fill Color 142,239,194,26 | StrokeWidth 0
+Hidden=1
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
 [TextFiles_FileTab1]
 Meter=String
 FontFace=Consolas
-FontSize=9
+FontSize=8
 FontColor=235,243,249,255
 StringAlign=Left
 AntiAlias=0
-X=37
+X=38
 Y=74
-W=79
+W=58
 H=20
 Text=
 ClipString=1
@@ -7599,8 +7706,8 @@ Container=TextFiles_Container
 [TextFiles_FileUnderline1]
 Meter=Shape
 X=33
-Y=96
-Shape=Rectangle 0,0,83,1 | Fill Color 142,239,194,185 | StrokeWidth 0
+Y=94
+Shape=Rectangle 0,0,83,2 | Fill Color 142,239,194,210 | StrokeWidth 0
 Hidden=1
 Group=TextFiles_Meters
 UpdateDivider=4
@@ -7611,7 +7718,8 @@ Container=TextFiles_Container
 Meter=Shape
 X=33
 Y=70
-Shape=Rectangle 0,0,83,26 | Fill Color 0,0,0,1 | StrokeWidth 0
+Shape=Rectangle 0,0,63,26 | Fill Color 0,0,0,1 | StrokeWidth 0
+ToolTipText=Open tab
 HoverTargets=FileTab1
 LeftMouseUpAction=[!CommandMeasure TextFiles_UI "Select(1)"]
 Hidden=1
@@ -7625,16 +7733,65 @@ UpdateDivider=4
 Container=TextFiles_Container
 
 
-[TextFiles_FileTab2]
+[TextFiles_CloseTab1]
 Meter=String
 FontFace=Consolas
 FontSize=9
+StringAlign=Center
+AntiAlias=0
+X=106
+Y=73
+W=19
+H=20
+ClipString=1
+Text=x
+Hidden=1
+FontColor=139,159,171,255
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_CloseTab1Hit]
+Meter=Shape
+X=96
+Y=70
+Shape=Rectangle 0,0,20,26 | Fill Color 0,0,0,1 | StrokeWidth 0
+HoverTargets=CloseTab1
+LeftMouseUpAction=[!CommandMeasure TextFiles_UI "Close(1)"]
+ToolTipText=Close tab. Unsaved edits reopen with the file.
+Hidden=1
+LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
+Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
+ToolTipHidden=1
+MouseOverAction=[!CommandMeasure TextFiles_Module "Hover('CloseTab1Hit',1)"]
+MouseLeaveAction=[!CommandMeasure TextFiles_Module "Hover('CloseTab1Hit',0)"]
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_TabTint2]
+Meter=Shape
+X=120
+Y=70
+Shape=Rectangle 0,0,83,24 | Fill Color 142,239,194,26 | StrokeWidth 0
+Hidden=1
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_FileTab2]
+Meter=String
+FontFace=Consolas
+FontSize=8
 FontColor=235,243,249,255
 StringAlign=Left
 AntiAlias=0
-X=124
+X=125
 Y=74
-W=79
+W=58
 H=20
 Text=
 ClipString=1
@@ -7646,8 +7803,8 @@ Container=TextFiles_Container
 [TextFiles_FileUnderline2]
 Meter=Shape
 X=120
-Y=96
-Shape=Rectangle 0,0,83,1 | Fill Color 142,239,194,185 | StrokeWidth 0
+Y=94
+Shape=Rectangle 0,0,83,2 | Fill Color 142,239,194,210 | StrokeWidth 0
 Hidden=1
 Group=TextFiles_Meters
 UpdateDivider=4
@@ -7658,7 +7815,8 @@ Container=TextFiles_Container
 Meter=Shape
 X=120
 Y=70
-Shape=Rectangle 0,0,83,26 | Fill Color 0,0,0,1 | StrokeWidth 0
+Shape=Rectangle 0,0,63,26 | Fill Color 0,0,0,1 | StrokeWidth 0
+ToolTipText=Open tab
 HoverTargets=FileTab2
 LeftMouseUpAction=[!CommandMeasure TextFiles_UI "Select(2)"]
 Hidden=1
@@ -7672,16 +7830,65 @@ UpdateDivider=4
 Container=TextFiles_Container
 
 
-[TextFiles_FileTab3]
+[TextFiles_CloseTab2]
 Meter=String
 FontFace=Consolas
 FontSize=9
+StringAlign=Center
+AntiAlias=0
+X=193
+Y=73
+W=19
+H=20
+ClipString=1
+Text=x
+Hidden=1
+FontColor=139,159,171,255
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_CloseTab2Hit]
+Meter=Shape
+X=183
+Y=70
+Shape=Rectangle 0,0,20,26 | Fill Color 0,0,0,1 | StrokeWidth 0
+HoverTargets=CloseTab2
+LeftMouseUpAction=[!CommandMeasure TextFiles_UI "Close(2)"]
+ToolTipText=Close tab. Unsaved edits reopen with the file.
+Hidden=1
+LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
+Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
+ToolTipHidden=1
+MouseOverAction=[!CommandMeasure TextFiles_Module "Hover('CloseTab2Hit',1)"]
+MouseLeaveAction=[!CommandMeasure TextFiles_Module "Hover('CloseTab2Hit',0)"]
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_TabTint3]
+Meter=Shape
+X=207
+Y=70
+Shape=Rectangle 0,0,83,24 | Fill Color 142,239,194,26 | StrokeWidth 0
+Hidden=1
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_FileTab3]
+Meter=String
+FontFace=Consolas
+FontSize=8
 FontColor=235,243,249,255
 StringAlign=Left
 AntiAlias=0
-X=211
+X=212
 Y=74
-W=79
+W=58
 H=20
 Text=
 ClipString=1
@@ -7693,8 +7900,8 @@ Container=TextFiles_Container
 [TextFiles_FileUnderline3]
 Meter=Shape
 X=207
-Y=96
-Shape=Rectangle 0,0,83,1 | Fill Color 142,239,194,185 | StrokeWidth 0
+Y=94
+Shape=Rectangle 0,0,83,2 | Fill Color 142,239,194,210 | StrokeWidth 0
 Hidden=1
 Group=TextFiles_Meters
 UpdateDivider=4
@@ -7705,7 +7912,8 @@ Container=TextFiles_Container
 Meter=Shape
 X=207
 Y=70
-Shape=Rectangle 0,0,83,26 | Fill Color 0,0,0,1 | StrokeWidth 0
+Shape=Rectangle 0,0,63,26 | Fill Color 0,0,0,1 | StrokeWidth 0
+ToolTipText=Open tab
 HoverTargets=FileTab3
 LeftMouseUpAction=[!CommandMeasure TextFiles_UI "Select(3)"]
 Hidden=1
@@ -7719,163 +7927,39 @@ UpdateDivider=4
 Container=TextFiles_Container
 
 
-[TextFiles_PreviewLine1]
+[TextFiles_CloseTab3]
 Meter=String
 FontFace=Consolas
 FontSize=9
-FontColor=235,243,249,255
-StringAlign=Left
-X=16
-Y=105
-W=291
-H=16
-Text=
+StringAlign=Center
+AntiAlias=0
+X=280
+Y=73
+W=19
+H=20
 ClipString=1
-AntiAlias=1
+Text=x
+Hidden=1
+FontColor=139,159,171,255
 Group=TextFiles_Meters
 UpdateDivider=4
 Container=TextFiles_Container
 
 
-[TextFiles_PreviewLine2]
-Meter=String
-FontFace=Consolas
-FontSize=9
-FontColor=235,243,249,255
-StringAlign=Left
-X=16
-Y=121
-W=291
-H=16
-Text=
-ClipString=1
-AntiAlias=1
-Group=TextFiles_Meters
-UpdateDivider=4
-Container=TextFiles_Container
-
-
-[TextFiles_PreviewLine3]
-Meter=String
-FontFace=Consolas
-FontSize=9
-FontColor=235,243,249,255
-StringAlign=Left
-X=16
-Y=137
-W=291
-H=16
-Text=
-ClipString=1
-AntiAlias=1
-Group=TextFiles_Meters
-UpdateDivider=4
-Container=TextFiles_Container
-
-
-[TextFiles_PreviewLine4]
-Meter=String
-FontFace=Consolas
-FontSize=9
-FontColor=235,243,249,255
-StringAlign=Left
-X=16
-Y=153
-W=291
-H=16
-Text=
-ClipString=1
-AntiAlias=1
-Group=TextFiles_Meters
-UpdateDivider=4
-Container=TextFiles_Container
-
-
-[TextFiles_PreviewLine5]
-Meter=String
-FontFace=Consolas
-FontSize=9
-FontColor=235,243,249,255
-StringAlign=Left
-X=16
-Y=169
-W=291
-H=16
-Text=
-ClipString=1
-AntiAlias=1
-Group=TextFiles_Meters
-UpdateDivider=4
-Container=TextFiles_Container
-
-
-[TextFiles_PreviewLine6]
-Meter=String
-FontFace=Consolas
-FontSize=9
-FontColor=235,243,249,255
-StringAlign=Left
-X=16
-Y=185
-W=291
-H=16
-Text=
-ClipString=1
-AntiAlias=1
-Group=TextFiles_Meters
-UpdateDivider=4
-Container=TextFiles_Container
-
-
-[TextFiles_PreviewLine7]
-Meter=String
-FontFace=Consolas
-FontSize=9
-FontColor=235,243,249,255
-StringAlign=Left
-X=16
-Y=201
-W=291
-H=16
-Text=
-ClipString=1
-AntiAlias=1
-Group=TextFiles_Meters
-UpdateDivider=4
-Container=TextFiles_Container
-
-
-[TextFiles_PreviewLine8]
-Meter=String
-FontFace=Consolas
-FontSize=9
-FontColor=235,243,249,255
-StringAlign=Left
-X=16
-Y=217
-W=291
-H=16
-Text=
-ClipString=1
-AntiAlias=1
-Group=TextFiles_Meters
-UpdateDivider=4
-Container=TextFiles_Container
-
-
-[TextFiles_PreviewLine9]
-Meter=String
-FontFace=Consolas
-FontSize=9
-FontColor=235,243,249,255
-StringAlign=Left
-X=16
-Y=233
-W=291
-H=16
-Text=
-ClipString=1
-AntiAlias=1
+[TextFiles_CloseTab3Hit]
+Meter=Shape
+X=270
+Y=70
+Shape=Rectangle 0,0,20,26 | Fill Color 0,0,0,1 | StrokeWidth 0
+HoverTargets=CloseTab3
+LeftMouseUpAction=[!CommandMeasure TextFiles_UI "Close(3)"]
+ToolTipText=Close tab. Unsaved edits reopen with the file.
+Hidden=1
+LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
+Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
+ToolTipHidden=1
+MouseOverAction=[!CommandMeasure TextFiles_Module "Hover('CloseTab3Hit',1)"]
+MouseLeaveAction=[!CommandMeasure TextFiles_Module "Hover('CloseTab3Hit',0)"]
 Group=TextFiles_Meters
 UpdateDivider=4
 Container=TextFiles_Container
@@ -7899,16 +7983,55 @@ UpdateDivider=4
 Container=TextFiles_Container
 
 
+[TextFiles_FontSizeLabel]
+Meter=String
+FontFace=Consolas
+FontSize=9
+StringAlign=Center
+AntiAlias=0
+X=273
+Y=40
+W=22
+H=20
+ClipString=1
+Text=8
+Hidden=1
+FontColor=142,239,194,255
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_FileCaption]
+Meter=String
+FontFace=Consolas
+FontSize=8
+StringAlign=Left
+AntiAlias=0
+X=14
+Y=305
+W=122
+H=19
+ClipString=1
+Text=
+FontColor=139,159,171,255
+SuiteAlign=flex
+SuiteBaseX=14
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
 [TextFiles_PreviewPosition]
 Meter=String
 FontFace=Consolas
-FontSize=7
+FontSize=7.5
 StringAlign=Right
 AntiAlias=0
 X=306
-Y=256
-W=240
-H=20
+Y=305
+W=108
+H=19
 ClipString=1
 Text=
 FontColor=139,159,171,255
@@ -7917,22 +8040,50 @@ UpdateDivider=4
 Container=TextFiles_Container
 
 
-[TextFiles_PreviewScroll]
-Meter=Shape
-X=12
-Y=102
-Shape=Rectangle 0,0,300,150 | Fill Color 0,0,0,1 | StrokeWidth 0
-MouseScrollUpAction=[!CommandMeasure TextFiles_UI "Scroll(-1)"]
-MouseScrollDownAction=[!CommandMeasure TextFiles_UI "Scroll(1)"]
-LeftMouseDoubleClickAction=[!CommandMeasure TextFiles_UI "Editor('edit')"]
-LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
-Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
-ToolTipHidden=1
-MouseOverAction=[!CommandMeasure TextFiles_Module "Hover('PreviewScroll',1)"]
-MouseLeaveAction=[!CommandMeasure TextFiles_Module "Hover('PreviewScroll',0)"]
+[TextFiles_Grip]
+Meter=String
+FontFace=Consolas
+FontSize=9
+StringAlign=Center
+AntiAlias=0
+X=162
+Y=307
+W=46
+H=20
+ClipString=1
+Text====
+Hidden=1
+FontColor=139,159,171,255
 Group=TextFiles_Meters
 UpdateDivider=4
 Container=TextFiles_Container
+
+
+[TextFiles_GripHit]
+Meter=Shape
+X=124
+Y=308
+Shape=Rectangle 0,0,76,20 | Fill Color 0,0,0,1 | StrokeWidth 0
+LeftMouseDownAction=[!CommandMeasure TextFiles_UI "StartHeight()"]
+ToolTipText=Drag up or down to resize
+Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
+ToolTipHidden=1
+MouseOverAction=[!CommandMeasure TextFiles_Module "Hover('GripHit',1)"]
+MouseLeaveAction=[!CommandMeasure TextFiles_Module "Hover('GripHit',0)"]
+Group=TextFiles_Meters
+UpdateDivider=4
+Container=TextFiles_Container
+
+
+[TextFiles_HeightDrag]
+Measure=Plugin
+Plugin=RunCommand
+Program=#@#PixelDeck.exe
+State=Hide
+Timeout=22000
+FinishAction=[!CommandMeasure TextFiles_UI "HeightDone()"]
+UpdateDivider=-1
+Group=TextFiles_Measures
 
 
 [TextFiles_DockMenu]
@@ -7945,3 +8096,993 @@ OutputType=UTF8
 Timeout=-1
 UpdateDivider=-1
 Group=TextFiles_Measures
+
+
+[Whisper_Container]
+Meter=Shape
+X=0
+Y=0
+Shape=Rectangle 0,0,0,0 | Fill Color 255,255,255,255 | StrokeWidth 0
+Hidden=1
+UpdateDivider=-1
+
+
+[Whisper_FX]
+Measure=Script
+ScriptFile=#@#Fade.lua
+UpdateDivider=-1
+Group=Whisper_Measures
+EmbeddedName=Whisper
+
+
+[Whisper_FXTimer]
+Measure=Plugin
+Plugin=ActionTimer
+ActionList1=Repeat Frame,16,12 | Wait 1 | Drain
+Frame=[!CommandMeasure Whisper_FX "Step()"]
+Drain=[!Delay 1][!CommandMeasure Whisper_FX "Finished()"]
+UpdateDivider=-1
+Group=Whisper_Measures
+
+
+[Whisper_Module]
+Measure=Script
+ScriptFile=#@#Module.lua
+Group=Whisper_Measures
+UpdateDivider=4
+EmbeddedName=Whisper
+
+
+[Whisper_WindowDrag]
+Measure=Plugin
+Plugin=WindowMessagePlugin
+WindowName=#CURRENTPATH##CURRENTFILE#
+WindowMessage=0 0 0
+DynamicVariables=1
+UpdateDivider=-1
+Group=Whisper_Measures
+
+
+[Whisper_ModuleBackground]
+Meter=Shape
+Shape=Rectangle 0,0,324,174 | Fill Color 12,18,24,220 | StrokeWidth 1 | Stroke Color 51,66,77,190
+MouseOverAction=[!CommandMeasure Whisper_Module "BodyHover(1)"]
+MouseLeaveAction=[!CommandMeasure Whisper_Module "BodyHover(0)"]
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Separator]
+Meter=Image
+ImageName=#@#Icons\separator.png
+ImageTint=142,239,194,255
+X=12
+Y=173
+W=300
+H=1
+Hidden=1
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_HeaderDragHit]
+Meter=Shape
+Shape=Rectangle 0,0,280,40 | Fill Color 0,0,0,1 | StrokeWidth 0
+LeftMouseDownAction=[!CommandMeasure Whisper_Module "PointerDown()"]
+LeftMouseUpAction=[!CommandMeasure Whisper_Module "PointerUp()"]
+MouseActionCursor=0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_ModuleTitle]
+Meter=String
+FontFace=5x5 Rounded
+FontSize=7.2
+FontColor=132,137,144,255
+StringAlign=Left
+AntiAlias=0
+X=12
+Y=2
+W=300
+H=28
+ClipString=1
+Text=WHISPER
+SuiteHeaderRight=240
+SuiteAlign=heading
+SuiteBaseX=12
+Hidden=1
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_PopToggle]
+Meter=String
+FontFace=Consolas
+FontSize=7.5
+StringAlign=Left
+AntiAlias=0
+X=292
+Y=9
+W=24
+H=22
+ClipString=1
+Text=[>]
+FontColor=142,239,194,255
+SuiteAlign=flex
+SuiteBaseX=292
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_PopHit]
+Meter=Shape
+X=284
+Y=4
+Shape=Rectangle 0,0,36,32 | Fill Color 0,0,0,1 | StrokeWidth 0
+LeftMouseUpAction=[!CommandMeasure Whisper_Module "Toggle()"]
+MouseActionCursor=1
+ToolTipText=Pop out or dock this widget
+LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
+Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
+ToolTipHidden=1
+MouseOverAction=[!CommandMeasure Whisper_Module "Hover('PopHit',1)"]
+MouseLeaveAction=[!CommandMeasure Whisper_Module "Hover('PopHit',0)"]
+RightMouseUpAction=[!CommandMeasure Whisper_Module "DockMenu()"]
+HoverTargets=PopToggle
+HoverPadding=3
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_WidgetMenu]
+Meter=String
+FontFace=Consolas
+FontSize=7.5
+FontColor=235,243,249,255
+StringAlign=Left
+AntiAlias=0
+X=256
+Y=6
+W=24
+H=24
+ClipString=1
+Text=...
+SuiteAlign=flex
+SuiteBaseX=256
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_WidgetMenuHit]
+Meter=Shape
+X=248
+Y=4
+Shape=Rectangle 0,0,32,32 | Fill Color 0,0,0,1 | StrokeWidth 0
+LeftMouseUpAction=[!CommandMeasure Whisper_Module "DockMenu()"]
+ToolTipText=Widget options
+LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
+Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
+ToolTipHidden=1
+MouseOverAction=[!CommandMeasure Whisper_Module "Hover('WidgetMenuHit',1)"]
+MouseLeaveAction=[!CommandMeasure Whisper_Module "Hover('WidgetMenuHit',0)"]
+HoverTargets=WidgetMenu
+HoverPadding=3
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_UI]
+Measure=Script
+ScriptFile=#@#Whisper.lua
+UpdateDivider=1
+Group=Whisper_Measures
+EmbeddedName=Whisper
+
+
+[Whisper_WhisperCommand]
+Measure=Plugin
+Plugin=RunCommand
+Program=#@#PixelDeck.exe
+State=Hide
+Timeout=-1
+UpdateDivider=-1
+Group=Whisper_Measures
+
+
+[Whisper_SignalDot]
+Meter=Shape
+X=15
+Y=41
+Shape=Rectangle 0,6,3,5 | Fill Color 142,239,194,255 | StrokeWidth 0
+Shape2=Rectangle 5,3,3,11 | Fill Color 142,239,194,255 | StrokeWidth 0
+Shape3=Rectangle 10,0,3,17 | Fill Color 142,239,194,255 | StrokeWidth 0
+Shape4=Rectangle 15,4,3,9 | Fill Color 142,239,194,255 | StrokeWidth 0
+Shape5=Rectangle 20,6,3,5 | Fill Color 142,239,194,255 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_RecordTint]
+Meter=Shape
+X=14
+Y=124
+Shape=Rectangle 0,0,82,26 | Fill Color 142,239,194,24 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_OpenTint]
+Meter=Shape
+X=166
+Y=75
+Shape=Rectangle 0,0,68,26 | Fill Color 139,159,171,32 | StrokeWidth 0
+Hidden=1
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_CopyTint]
+Meter=Shape
+X=237
+Y=75
+Shape=Rectangle 0,0,74,26 | Fill Color 142,239,194,36 | StrokeWidth 0
+Hidden=1
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_RecordStatus]
+Meter=String
+FontFace=5x5 Rounded
+FontSize=7.4
+FontColor=235,243,249,255
+StringAlign=Left
+AntiAlias=0
+X=48
+Y=36
+W=186
+H=28
+ClipString=1
+Text=WHISPER
+SuiteAlign=flex
+SuiteBaseX=48
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_RecordTime]
+Meter=String
+FontFace=5x5 Rounded
+FontSize=8
+StringAlign=Right
+AntiAlias=0
+X=306
+Y=35
+W=70
+H=31
+ClipString=1
+Text=00:00
+FontColor=142,239,194,255
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample1]
+Meter=Shape
+X=16
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample2]
+Meter=Shape
+X=24
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample3]
+Meter=Shape
+X=32
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample4]
+Meter=Shape
+X=40
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample5]
+Meter=Shape
+X=48
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample6]
+Meter=Shape
+X=56
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample7]
+Meter=Shape
+X=64
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample8]
+Meter=Shape
+X=72
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample9]
+Meter=Shape
+X=80
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample10]
+Meter=Shape
+X=88
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample11]
+Meter=Shape
+X=96
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample12]
+Meter=Shape
+X=104
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample13]
+Meter=Shape
+X=112
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample14]
+Meter=Shape
+X=120
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample15]
+Meter=Shape
+X=128
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample16]
+Meter=Shape
+X=136
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample17]
+Meter=Shape
+X=144
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample18]
+Meter=Shape
+X=152
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample19]
+Meter=Shape
+X=160
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample20]
+Meter=Shape
+X=168
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample21]
+Meter=Shape
+X=176
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample22]
+Meter=Shape
+X=184
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample23]
+Meter=Shape
+X=192
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample24]
+Meter=Shape
+X=200
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample25]
+Meter=Shape
+X=208
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample26]
+Meter=Shape
+X=216
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample27]
+Meter=Shape
+X=224
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample28]
+Meter=Shape
+X=232
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample29]
+Meter=Shape
+X=240
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample30]
+Meter=Shape
+X=248
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample31]
+Meter=Shape
+X=256
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample32]
+Meter=Shape
+X=264
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample33]
+Meter=Shape
+X=272
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample34]
+Meter=Shape
+X=280
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample35]
+Meter=Shape
+X=288
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample36]
+Meter=Shape
+X=296
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Sample37]
+Meter=Shape
+X=304
+Y=85
+Shape=Rectangle 0,0,5,2 | Fill Color 139,159,171,130 | StrokeWidth 0
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Shortcut]
+Meter=String
+FontFace=5x5 Rounded
+FontSize=6
+StringAlign=Center
+AntiAlias=0
+X=162
+Y=79
+W=168
+H=24
+ClipString=1
+Text=CTRL + ALT + SPACE
+FontColor=139,159,171,255
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Dictate]
+Meter=String
+FontFace=5x5 Rounded
+FontSize=6.6
+StringAlign=Center
+AntiAlias=0
+X=55
+Y=125
+W=82
+H=26
+ClipString=1
+Text=DICTATE
+FontColor=142,239,194,255
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_DictateHit]
+Meter=Shape
+X=14
+Y=122
+Shape=Rectangle 0,0,82,30 | Fill Color 0,0,0,1 | StrokeWidth 0
+HoverTargets=Dictate
+LeftMouseUpAction=[!CommandMeasure Whisper_UI "Action('dictate')"]
+ToolTipText=Stop to save in Dictations, then choose Open or Copy.
+LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
+Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
+ToolTipHidden=1
+MouseOverAction=[!CommandMeasure Whisper_Module "Hover('DictateHit',1)"]
+MouseLeaveAction=[!CommandMeasure Whisper_Module "Hover('DictateHit',0)"]
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Call]
+Meter=String
+FontFace=5x5 Rounded
+FontSize=6.6
+StringAlign=Center
+AntiAlias=0
+X=130
+Y=125
+W=59
+H=26
+ClipString=1
+Text=CALL
+FontColor=235,243,249,255
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_CallHit]
+Meter=Shape
+X=100
+Y=122
+Shape=Rectangle 0,0,59,30 | Fill Color 0,0,0,1 | StrokeWidth 0
+HoverTargets=Call
+LeftMouseUpAction=[!CommandMeasure Whisper_UI "Action('call')"]
+ToolTipText=Choose playback for a call, or stop the recording
+LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
+Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
+ToolTipHidden=1
+MouseOverAction=[!CommandMeasure Whisper_Module "Hover('CallHit',1)"]
+MouseLeaveAction=[!CommandMeasure Whisper_Module "Hover('CallHit',0)"]
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_File]
+Meter=String
+FontFace=5x5 Rounded
+FontSize=6.6
+StringAlign=Center
+AntiAlias=0
+X=191
+Y=125
+W=57
+H=26
+ClipString=1
+Text=FILE
+FontColor=235,243,249,255
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_FileHit]
+Meter=Shape
+X=163
+Y=122
+Shape=Rectangle 0,0,57,30 | Fill Color 0,0,0,1 | StrokeWidth 0
+HoverTargets=File
+LeftMouseUpAction=[!CommandMeasure Whisper_UI "Action('file')"]
+ToolTipText=Transcribe an audio or video file
+LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
+Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
+ToolTipHidden=1
+MouseOverAction=[!CommandMeasure Whisper_Module "Hover('FileHit',1)"]
+MouseLeaveAction=[!CommandMeasure Whisper_Module "Hover('FileHit',0)"]
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_History]
+Meter=String
+FontFace=5x5 Rounded
+FontSize=6.6
+StringAlign=Center
+AntiAlias=0
+X=267
+Y=125
+W=86
+H=26
+ClipString=1
+Text=HISTORY
+FontColor=235,243,249,255
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_HistoryHit]
+Meter=Shape
+X=224
+Y=122
+Shape=Rectangle 0,0,86,30 | Fill Color 0,0,0,1 | StrokeWidth 0
+HoverTargets=History
+LeftMouseUpAction=[!CommandMeasure Whisper_UI "Action('history')"]
+ToolTipText=Open your local transcript folder
+LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
+Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
+ToolTipHidden=1
+MouseOverAction=[!CommandMeasure Whisper_Module "Hover('HistoryHit',1)"]
+MouseLeaveAction=[!CommandMeasure Whisper_Module "Hover('HistoryHit',0)"]
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Reveal]
+Meter=String
+FontFace=Consolas
+FontSize=8
+StringAlign=Left
+X=16
+Y=77
+W=148
+H=24
+ClipString=1
+Text=
+Hidden=1
+AntiAlias=1
+FontColor=139,159,171,255
+SuiteAlign=flex
+SuiteBaseX=16
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_OpenVoice]
+Meter=String
+FontFace=5x5 Rounded
+FontSize=7
+FontColor=235,243,249,255
+StringAlign=Center
+AntiAlias=0
+X=200
+Y=77
+W=64
+H=27
+ClipString=1
+Text=OPEN
+Hidden=1
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Copy]
+Meter=String
+FontFace=5x5 Rounded
+FontSize=7
+StringAlign=Center
+AntiAlias=0
+X=274
+Y=77
+W=72
+H=27
+ClipString=1
+Text=COPY
+Hidden=1
+FontColor=142,239,194,255
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_RevealHit]
+Meter=Shape
+X=13
+Y=75
+Shape=Rectangle 0,0,148,26 | Fill Color 0,0,0,1 | StrokeWidth 0
+Hidden=1
+HoverTargets=Reveal
+ToolTipText=Show saved file in Whisper Transcripts / Dictations
+LeftMouseUpAction=[!CommandMeasure Whisper_UI "Action('reveal')"]
+LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
+Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
+ToolTipHidden=1
+MouseOverAction=[!CommandMeasure Whisper_Module "Hover('RevealHit',1)"]
+MouseLeaveAction=[!CommandMeasure Whisper_Module "Hover('RevealHit',0)"]
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_OpenVoiceHit]
+Meter=Shape
+X=166
+Y=75
+Shape=Rectangle 0,0,68,26 | Fill Color 0,0,0,1 | StrokeWidth 0
+Hidden=1
+HoverTargets=OpenVoice
+ToolTipText=Open this transcript in Text Files
+LeftMouseUpAction=[!CommandMeasure Whisper_UI "Action('open')"]
+LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
+Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
+ToolTipHidden=1
+MouseOverAction=[!CommandMeasure Whisper_Module "Hover('OpenVoiceHit',1)"]
+MouseLeaveAction=[!CommandMeasure Whisper_Module "Hover('OpenVoiceHit',0)"]
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_CopyHit]
+Meter=Shape
+X=237
+Y=75
+Shape=Rectangle 0,0,74,26 | Fill Color 0,0,0,1 | StrokeWidth 0
+Hidden=1
+HoverTargets=Copy
+ToolTipText=Copy the last dock dictation to the clipboard
+LeftMouseUpAction=[!CommandMeasure Whisper_UI "Action('copy')"]
+LeftMouseDownAction=[!UpdateMeter #CURRENTSECTION#]
+Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
+ToolTipHidden=1
+MouseOverAction=[!CommandMeasure Whisper_Module "Hover('CopyHit',1)"]
+MouseLeaveAction=[!CommandMeasure Whisper_Module "Hover('CopyHit',0)"]
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_Grip]
+Meter=String
+FontFace=Consolas
+FontSize=9
+StringAlign=Center
+AntiAlias=0
+X=162
+Y=153
+W=46
+H=20
+ClipString=1
+Text====
+Hidden=1
+FontColor=139,159,171,255
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_GripHit]
+Meter=Shape
+X=124
+Y=154
+Shape=Rectangle 0,0,76,20 | Fill Color 0,0,0,1 | StrokeWidth 0
+LeftMouseDownAction=[!CommandMeasure Whisper_UI "StartHeight()"]
+ToolTipText=Drag up or down to resize
+Shape2=Rectangle 0,0,0,0 | StrokeWidth 0
+ToolTipHidden=1
+MouseOverAction=[!CommandMeasure Whisper_Module "Hover('GripHit',1)"]
+MouseLeaveAction=[!CommandMeasure Whisper_Module "Hover('GripHit',0)"]
+Group=Whisper_Meters
+UpdateDivider=4
+Container=Whisper_Container
+
+
+[Whisper_HeightDrag]
+Measure=Plugin
+Plugin=RunCommand
+Program=#@#PixelDeck.exe
+State=Hide
+Timeout=22000
+FinishAction=[!CommandMeasure Whisper_UI "HeightDone()"]
+UpdateDivider=-1
+Group=Whisper_Measures
+
+
+[Whisper_DockMenu]
+Measure=Plugin
+Plugin=RunCommand
+Program=#@#PixelDeck.exe
+Parameter=deck-menu widget 0 0 32 32 324 144 Clock Clock
+State=Hide
+OutputType=UTF8
+Timeout=-1
+UpdateDivider=-1
+Group=Whisper_Measures

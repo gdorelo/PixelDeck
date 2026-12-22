@@ -136,14 +136,40 @@ local function setDocked(widget,active,state)
     else
         SKIN:Bang('!SetOptionGroup',widget..'_Meters','UpdateDivider',-1);SKIN:Bang('!HideMeter',container)
         option(container,'X',0);option(container,'Y',0);option(container,'Shape','Rectangle 0,0,0,0 | Fill Color 255,255,255,255 | StrokeWidth 0')
-        if visible[widget]~=false then SKIN:Bang('!DisableMeasureGroup',widget..'_Measures') end
+        if visible[widget]~=false then
+            if visible[widget] and (widget=='TextFiles' or widget=='Whisper') then SKIN:Bang('!CommandMeasure',widget..'_UI','Active(0)') end
+            SKIN:Bang('!DisableMeasureGroup',widget..'_Measures')
+        end
         if state[widget..'Docked']==0 then suite.activate(widget) end
     end
     visible[widget]=active
 end
+local sizing={}
+local positions={}
+function WidgetHeight(widget,height,done)
+    if widget~='TextFiles' and widget~='Whisper' then return end
+    sizing[widget]=height
+    local origin=positions[widget]
+    if done==1 or not origin or not origin.full then
+        lastLayout=''
+        Update(true)
+        if done==1 then sizing[widget]=nil end
+        return
+    end
+    -- Keep the current column stable while dragging, repack only on release.
+    local change=height-origin.h
+    option(widget..'_Container','Shape','Rectangle 0,0,324,'..height..' | Fill Color 255,255,255,255 | StrokeWidth 0')
+    for name,pos in pairs(positions) do
+        if pos.column==origin.column then
+            option(name..'_Container','Y',pos.y+(pos.y>origin.y and change or 0))
+            SKIN:Bang('!UpdateMeter',name..'_Container')
+        end
+    end
+end
 function Update(layoutOnly)
     if not layoutOnly then tick=tick+1;if id==1 and (tick==1 or tick%12==0) then PollStatus() end end
-    local state=suite.read();local workWidth,workHeight,top=area();local full=state[key..'FullHeight']==1
+    if not layoutOnly and next(sizing) then return end
+    local state=suite.read();for widget,h in pairs(sizing) do state[widget.."Height"]=h end;local workWidth,workHeight,top=area();local full=state[key..'FullHeight']==1
     if pendingFull~=nil then full=pendingFull end
     if positionReady and full and not dragging and math.abs(SKIN:GetY()-top)>1 then SKIN:Bang('!Move',SKIN:GetX(),top);suite.write(key..'Y',top) end
     local width=math.max(348,math.min(pendingWidth or state[key..'Width'] or 348,workWidth-2))
@@ -181,10 +207,12 @@ function Update(layoutOnly)
     if #pages>1 or #list==0 then footer=28;pages,heights,widgetPages=pack(footer) end
     pageCount=#pages;page=math.min(page,pageCount);local maxContent=0;for _,h in ipairs(heights[page]) do maxContent=math.max(maxContent,h) end
     local height=full and workHeight or #list==0 and 64 or pageCount>1 and limit or math.min(workHeight,math.max(minimum>64 and minimum or 0,start+maxContent+footer))
-    for _,entry in ipairs(list) do if entry.name~='ScreenModes' then SKIN:Bang('!CommandMeasure',entry.name..'_Module','Active(0)') end;SKIN:Bang('!HideMeter',entry.name..'_Container');option(entry.name..'_Container','X',0);option(entry.name..'_Container','Y',0);option(entry.name..'_Container','Shape','Rectangle 0,0,0,0 | Fill Color 255,255,255,255 | StrokeWidth 0') end
+    for _,entry in ipairs(list) do if entry.name~='ScreenModes' and widgetPages[entry.name]~=page then SKIN:Bang('!CommandMeasure',entry.name..'_Module','Active(0)') end;SKIN:Bang('!HideMeter',entry.name..'_Container');option(entry.name..'_Container','X',0);option(entry.name..'_Container','Y',0);option(entry.name..'_Container','Shape','Rectangle 0,0,0,0 | Fill Color 255,255,255,255 | StrokeWidth 0') end
     local ys={};for col=1,columns do local spare=math.max(0,height-start-footer-heights[page][col]);ys[col]=start+(align==1 and spare/2 or align==2 and spare or 0) end
+    positions={}
     for _,placement in ipairs(pages[page]) do
         local widget=placement.name;local c=placement.column;local h=suite.height(widget,state)
+        positions[widget]={column=c,h=h,y=math.floor(ys[c]),full=full}
         if widget~='ScreenModes' then SKIN:Bang('!CommandMeasure',widget..'_Module','Active(1)') end
         option(widget..'_Container','X',math.floor(12+(c-1)*(324+gap)));option(widget..'_Container','Y',math.floor(ys[c]));option(widget..'_Container','Shape','Rectangle 0,0,324,'..h..' | Fill Color 255,255,255,255 | StrokeWidth 0');SKIN:Bang('!ShowMeter',widget..'_Container');ys[c]=ys[c]+h+spacing
     end

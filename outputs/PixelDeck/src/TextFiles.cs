@@ -15,6 +15,30 @@ namespace PixelDeck {
         Encoding encoding=new UTF8Encoding(false,true);
         string lineEnding="\r\n", originalHash;
 
+        internal string DraftPath {
+            get{
+                string key=Hash(Encoding.UTF8.GetBytes(Path.GetFullPath(PathName).ToUpperInvariant())).Replace('/','_').Replace('+','-');
+                return Path.Combine(Program.StateDir,"TextDrafts",key+".draft");
+            }
+        }
+        internal void StoreDraft(string value){
+            string path=DraftPath;
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            var bytes=Encoding.UTF8.GetBytes(originalHash+"\n"+value);
+            var protectedBytes=ProtectedData.Protect(bytes,Encoding.UTF8.GetBytes(path),DataProtectionScope.CurrentUser);
+            WriteAtomic(path,protectedBytes,File.Exists(path));
+        }
+        internal string RestoreDraft(out bool conflict){
+            string path=DraftPath;conflict=false;
+            if(!File.Exists(path))return Text;
+            var bytes=ProtectedData.Unprotect(File.ReadAllBytes(path),Encoding.UTF8.GetBytes(path),DataProtectionScope.CurrentUser);
+            string packet=Encoding.UTF8.GetString(bytes);
+            int split=packet.IndexOf('\n');
+            if(split<0)throw new IOException("Invalid draft.");
+            conflict=packet.Substring(0,split)!=originalHash;
+            if(conflict)originalHash=packet.Substring(0,split);
+            return packet.Substring(split+1);
+        }
         static string Hash(byte[] bytes) {
             using(var sha=SHA256.Create())return Convert.ToBase64String(sha.ComputeHash(bytes));
         }
@@ -67,7 +91,7 @@ namespace PixelDeck {
     }
 
     internal static partial class Program {
-        const int TextTabLimit=8, TextPreviewLines=9;
+        const int TextTabLimit=8, TextPreviewLines=64;
         const string TextEditorTitle="Pixel Deck | Text Files";
         static string TextStatePath {get{return Path.Combine(StateDir,"TextFiles.json");}}
         sealed class TextWorkspace {
@@ -95,9 +119,59 @@ namespace PixelDeck {
             if(end>0&&char.IsHighSurrogate(value[end-1]))end--;
             return value.Substring(0,end)+"…";
         }
-        static void ViewText(int requested,int start) {
+        static void WriteWorkspace(TextWorkspace state) {
+            Directory.CreateDirectory(StateDir);
+            TextDocument.WriteAtomic(TextStatePath,Encoding.UTF8.GetBytes(Json.Serialize(state)),File.Exists(TextStatePath));
+        }
+        static void ChangeTabs(TextWorkspace state,int close,string[] additions) {
+            var paths=state.Paths.ToList();
+            int current=state.Selected;
+            if(close>0 && close<=paths.Count){
+                paths.RemoveAt(close-1);
+                if(current>close)current--;
+            }
+            foreach(string path in additions){
+                int index=paths.FindIndex(p=>string.Equals(p,path,StringComparison.OrdinalIgnoreCase));
+                if(index<0){
+                    if(paths.Count>=TextTabLimit){MessageBox.Show("Close a tab first. Eight files are already open.",TextEditorTitle);break;}
+                    try{TextDocument.Read(path);}
+                    catch(Exception ex){if(!(ex is IOException || ex is UnauthorizedAccessException || ex is ArgumentException))throw;
+                        MessageBox.Show(ex.Message,TextEditorTitle);continue;
+                    }
+                    paths.Add(path);index=paths.Count-1;
+                }
+                current=index+1;
+            }
+            WriteWorkspace(new TextWorkspace{Paths=paths.ToArray(),Selected=Math.Min(paths.Count,Math.Max(1,current))});
+        }
+        static OpenFileDialog Picker(TextWorkspace state) {
+            string file=state.Paths.ElementAtOrDefault(Math.Max(0,state.Selected-1));
+            return new OpenFileDialog{Title="Open text files",Multiselect=true,CheckFileExists=true,
+                InitialDirectory=file==null?Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments):Path.GetDirectoryName(file),
+                Filter="Text files|*.txt;*.md;*.log;*.csv;*.json;*.ini;*.yaml;*.yml|All files|*.*"};
+        }
+        static void ViewText(int requested,int start,int rows) {
             var workspace=ReadTextWorkspace();
             int chosen=workspace.Paths.Length==0?0:Math.Max(1,Math.Min(requested==0?workspace.Selected:requested,workspace.Paths.Length));
+            if(requested>0 && chosen!=workspace.Selected){
+                using(var gate=new Mutex(false,"Local\\PixelDeck-TextFiles")){
+                    bool acquired;try{acquired=gate.WaitOne(0);}catch(AbandonedMutexException){acquired=true;}
+                    if(acquired)try{
+                        if(workspace.Paths.SequenceEqual(ReadTextWorkspace().Paths)){workspace.Selected=chosen;WriteWorkspace(workspace);}
+                    }finally{gate.ReleaseMutex();}
+                }
+            }
+            if(rows==0){
+                Console.WriteLine("tabs|"+chosen);
+                foreach(string path in workspace.Paths){
+                    string stem=Path.GetFileNameWithoutExtension(path);
+                    DateTime instant;
+                    string label=DateTime.TryParseExact(stem,"yyyyMMdd-HHmmss-ffffff",System.Globalization.CultureInfo.InvariantCulture,System.Globalization.DateTimeStyles.None,out instant)
+                        ? instant.ToString("HH:mm")+" Voice" : Path.GetFileName(path);
+                    Console.WriteLine("tab|"+TextPreviewLiteral(label,80));
+                }
+                return;
+            }
             var lines=new string[0];string hint="OPEN A FILE OR START A NOTE";
             if(chosen>0){
                 try{
@@ -106,16 +180,18 @@ namespace PixelDeck {
                     hint=lines.Length==0?"EMPTY FILE":"";
                 }catch(IOException){hint="FILE COULD NOT BE PREVIEWED";}catch(UnauthorizedAccessException){hint="FILE ACCESS DENIED";}catch(ArgumentException){hint="FILE COULD NOT BE PREVIEWED";}
             }
-            int first=Math.Max(0,Math.Min(start,Math.Max(0,lines.Length-TextPreviewLines)));
+            int first=Math.Max(0,Math.Min(start,Math.Max(0,lines.Length-rows)));
             Console.WriteLine("text|"+chosen+"|"+first+"|"+lines.Length+"|"+hint);
             foreach(string path in workspace.Paths)Console.WriteLine("tab|"+TextPreviewLiteral(Path.GetFileName(path),80));
-            foreach(string line in lines.Skip(first).Take(TextPreviewLines))Console.WriteLine("line|"+TextPreviewLiteral(line,48));
+            foreach(string line in lines.Skip(first).Take(TextPreviewLines))Console.WriteLine("line|"+TextPreviewLiteral(line,96));
         }
         static void TextFilesCommand(string[] args) {
-            if(args.Length==4&&args[1]=="view"){
-                ViewText(int.Parse(args[2]),int.Parse(args[3]));return;
+            if(args.Length==3 && args[1]=="tabs"){ViewText(int.Parse(args[2]),0,0);return;}
+            if(args.Length==3 && args[1]=="reader"){ReadInDock(int.Parse(args[2]));return;}
+            if((args.Length==4||args.Length==5)&&args[1]=="view"){
+                ViewText(int.Parse(args[2]),int.Parse(args[3]),args.Length==5?Math.Min(64,Math.Max(1,int.Parse(args[4]))):9);return;
             }
-            if(args.Length!=4||args[1]!="editor"||!new[]{"open","new","edit"}.Contains(args[2]))throw new ArgumentException("Choose text view or text editor.");
+            if(args.Length!=4||args[1]!="editor"||!new[]{"open","new","edit","close","create"}.Contains(args[2]))throw new ArgumentException("Choose text view or text editor.");
             int selected=int.Parse(args[3]);
             using(var single=new Mutex(false,"Local\\PixelDeck-TextFiles")){
                 bool acquired;try{acquired=single.WaitOne(0);}catch(AbandonedMutexException){acquired=true;}
@@ -124,10 +200,30 @@ namespace PixelDeck {
                     if(existing!=IntPtr.Zero){Native.ShowWindow(existing,9);Native.SetForegroundWindow(existing);}
                     return;
                 }
-                try{using(var dpi=new WindowDpiScope())using(var editor=new TextEditor(ReadTextWorkspace(),selected,args[2])){
+                try{using(var dpi=new WindowDpiScope()){
+                    if(args[2]=="close"){ChangeTabs(ReadTextWorkspace(),selected,new string[0]);return;}
+                    if(args[2]=="create"){
+                        var state=ReadTextWorkspace();
+                        if(state.Paths.Length>=TextTabLimit){MessageBox.Show("Close a tab before creating another file.",TextEditorTitle);return;}
+                        using(var picker=new SaveFileDialog{Title="Create a new text file",FileName="Note.txt",DefaultExt="txt",Filter="Text file|*.txt|All files|*.*",InitialDirectory=Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)}){
+                            if(picker.ShowDialog()!=DialogResult.OK)return;
+                            if(File.Exists(picker.FileName)){MessageBox.Show("Use Open to edit an existing file.",TextEditorTitle);return;}
+                            try{TextDocument.WriteAtomic(picker.FileName,new byte[0],false);}
+                            catch(IOException error){MessageBox.Show(error.Message,TextEditorTitle);return;}
+                            catch(UnauthorizedAccessException error){MessageBox.Show(error.Message,TextEditorTitle);return;}
+                            ChangeTabs(state,0,new[]{picker.FileName});
+                        }
+                        return;
+                    }
+                    if(args[2]=="open"){
+                        var state=ReadTextWorkspace();
+                        using(var picker=Picker(state))if(picker.ShowDialog()==DialogResult.OK)ChangeTabs(state,0,picker.FileNames);
+                        return;
+                    }
+                    using(var editor=new TextEditor(ReadTextWorkspace(),selected,args[2])){
                     editor.Shown+=(s,e)=>editor.BeginInvoke(new Action(()=>{Native.ShowWindow(editor.Handle,5);editor.Activate();}));
                     editor.ShowDialog();
-                }}finally{single.ReleaseMutex();}
+                }}}finally{single.ReleaseMutex();}
             }
         }
         static void NotifyTextViewer() {
@@ -151,7 +247,7 @@ namespace PixelDeck {
             readonly TabControl tabs=new TabControl{Dock=DockStyle.Fill,DrawMode=TabDrawMode.OwnerDrawFixed,SizeMode=TabSizeMode.Fixed,ItemSize=new Size(124,30)};
             readonly Label status=new Label{Dock=DockStyle.Bottom,Height=31,TextAlign=ContentAlignment.MiddleLeft,Padding=new Padding(10,0,8,0),AutoEllipsis=true};
             readonly DeckPalette palette=CurrentPalette();
-            readonly Font textFont=new Font("Consolas",11);
+            Font textFont=new Font("Consolas",Math.Max(5,Math.Min(18,LayoutValue(DockLayout(),"TextFilesFont",10)+1)));
             bool loading=true;
             Tab Active {get{return tabs.SelectedTab==null?null:(Tab)tabs.SelectedTab.Tag;}}
             internal TextEditor(TextWorkspace workspace,int selected,string action) {
@@ -160,6 +256,7 @@ namespace PixelDeck {
                 var bar=new FlowLayoutPanel{Dock=DockStyle.Top,Height=46,Padding=new Padding(0,7,0,4),WrapContents=false,AutoScroll=true};
                 AddButton(bar,"New",()=>Add(new TextDocument()));AddButton(bar,"Open…",OpenFiles);
                 AddButton(bar,"Save",()=>Save(Active,false));AddButton(bar,"Save as…",()=>Save(Active,true));AddButton(bar,"Close tab",CloseTab);
+                AddButton(bar,"A-",()=>Zoom(-1));AddButton(bar,"A+",()=>Zoom(1));
                 Controls.Add(tabs);Controls.Add(status);Controls.Add(bar);
                 tabs.DrawItem+=DrawTab;tabs.SelectedIndexChanged+=(s,e)=>UpdateStatus();
                 foreach(var path in workspace.Paths){try{Add(TextDocument.Read(path));}catch(IOException){}catch(UnauthorizedAccessException){}catch(ArgumentException){}}
@@ -169,7 +266,7 @@ namespace PixelDeck {
                 else if(tabs.TabCount>0)tabs.SelectedIndex=0;
                 StyleDialog(this,palette);loading=false;UpdateStatus();
                 Shown+=(s,e)=>BeginInvoke(new Action(()=>{
-                    if(action=="open")OpenFiles();else if(action=="new"||documents.Count==0)Add(new TextDocument());
+                    if(action=="new"||documents.Count==0)Add(new TextDocument());
                     if(Active!=null)Active.Input.Focus();
                 }));
                 FormClosing+=(s,e)=>{foreach(var item in documents.ToArray())if(!Confirm(item)){e.Cancel=true;return;}Persist();};
@@ -177,6 +274,12 @@ namespace PixelDeck {
             void AddButton(FlowLayoutPanel bar,string label,Action action) {
                 var button=new Button{Text=label,AutoSize=true,Height=29,Margin=new Padding(0,0,6,0),Padding=new Padding(7,0,7,0)};
                 button.Click+=(s,e)=>action();bar.Controls.Add(button);
+            }
+            void Zoom(int delta){
+                Font old=textFont;
+                textFont=new Font("Consolas",Math.Max(5,Math.Min(24,old.Size+delta)));
+                foreach(var tab in documents)tab.Input.Font=textFont;
+                old.Dispose();
             }
             void DrawTab(object sender,DrawItemEventArgs args) {
                 var page=tabs.TabPages[args.Index];bool active=args.Index==tabs.SelectedIndex;
@@ -193,7 +296,7 @@ namespace PixelDeck {
                 if(!loading){StyleDialog(tab.Page,palette);tab.Input.Focus();}
             }
             void OpenFiles() {
-                using(var dialog=new OpenFileDialog{Title="Open text files",Multiselect=true,CheckFileExists=true,Filter="Text files|*.txt;*.md;*.log;*.csv;*.json;*.ini;*.yaml;*.yml|All files|*.*"}){
+                using(var dialog=Picker(ReadTextWorkspace())){
                     if(dialog.ShowDialog(this)!=DialogResult.OK)return;
                     foreach(string path in dialog.FileNames){
                         var existing=documents.FirstOrDefault(d=>string.Equals(path,d.Document.PathName,StringComparison.OrdinalIgnoreCase));
@@ -240,8 +343,7 @@ namespace PixelDeck {
                 var paths=documents.Where(d=>d.Document.PathName!=null).Select(d=>d.Document.PathName).ToArray();
                 int selected=Active==null?0:Array.IndexOf(paths,Active.Document.PathName)+1;
                 try{
-                    Directory.CreateDirectory(StateDir);
-                    TextDocument.WriteAtomic(TextStatePath,Encoding.UTF8.GetBytes(Json.Serialize(new TextWorkspace{Paths=paths,Selected=selected})),File.Exists(TextStatePath));
+                    WriteWorkspace(new TextWorkspace{Paths=paths,Selected=selected});
                     NotifyTextViewer();
                 }catch(IOException){status.Text="The file is available, but Pixel Deck couldn't remember the tabs.";}catch(UnauthorizedAccessException){status.Text="Pixel Deck couldn't remember the tabs.";}
             }

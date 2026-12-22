@@ -42,6 +42,21 @@ internal static partial class Program {
         if(pixelsPerUnit<=0)throw new ArgumentException("Invalid resize scale.");
         return new Size(Math.Max(348,width+(int)Math.Round(dx/pixelsPerUnit)),keepFull?height:Math.Max(44,height+(int)Math.Round(dy/pixelsPerUnit)));
     }
+    static void DragWidgetHeight(string widget,int dock,int initial,int scale) {
+        if((widget!="TextFiles"&&widget!="Whisper")||dock<0||dock>4||scale<200||scale>5000)return;
+        string target="!CommandMeasure "+(dock>0?widget+"_UI":"UI")+" ";
+        string config=" "+Quote(GestureConfig(dock>0?DockName(dock):widget));
+        PointerPoint start,point;GetPhysicalCursorPos(out start);
+        int last=initial;var watch=Stopwatch.StartNew();
+        while(GetAsyncKeyState(1)<0 && watch.ElapsedMilliseconds<20000){
+            if(GetAsyncKeyState(27)<0){last=initial;break;}
+            GetPhysicalCursorPos(out point);
+            int next=Math.Max(widget=="Whisper"?148:210,Math.Min(widget=="Whisper"?320:880,initial+(int)Math.Round((point.y-start.y)*1000.0/scale)));
+            if(next!=last){GestureBatch(new[]{target+Quote("ResizeWidget("+next+",0)")+config});last=next;}
+            Thread.Sleep(16);
+        }
+        GestureBatch(new[]{target+Quote("ResizeWidget("+last+",1)")+config});
+    }
     static void DragVolume(int barLeft,int barWidth,int dock=0) {
         if(barWidth<1 || barWidth>2000) throw new ArgumentException("Invalid volume track width.");
         if(GetAsyncKeyState(1)>=0) { Say("OK","Volume gesture ended");return; }

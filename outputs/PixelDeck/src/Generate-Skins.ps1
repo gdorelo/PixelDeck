@@ -67,7 +67,7 @@ function Save-Skin([string]$path,[string]$text) {
             $body=[regex]::Replace($m.Groups[2].Value,'(?m)^FontColor=.*$','FontColor=132,137,144,255');return '['+$m.Groups[1].Value+"]`n"+$body.TrimEnd()+"`nHidden=1`n`n"
         })
         $text=$text.Replace('Version=0.8.0','Version=0.18.1')
-        if($text -match '(?m)^ModuleName=(Discord|Audio|Services|Actions|Clock|Weather|NowPlaying|System|TextFiles)\r?$'){
+        if($text -match '(?m)^ModuleName=(Discord|Audio|Services|Actions|Clock|Weather|NowPlaying|System|TextFiles|Whisper)\r?$'){
             $text=[regex]::Replace($text,'(?ms)^\[WidgetMenuHit\]\r?\n(.*?)(?=^\[|\z)',{param($m) '[WidgetMenuHit]'+"`n"+[regex]::Replace($m.Groups[1].Value,'(?m)^LeftMouseUpAction=.*$','LeftMouseUpAction=[!CommandMeasure Module "DockMenu()"]')})
             $text=[regex]::Replace($text,'(?ms)^\[PopHit\]\r?\n(.*?)(?=^\[|\z)',{param($m) '[PopHit]'+"`n"+$m.Groups[1].Value.TrimEnd()+"`nRightMouseUpAction=[!CommandMeasure Module `"DockMenu()`"]`n`n"})
             $text+="`n[DockMenu]`nMeasure=Plugin`nPlugin=RunCommand`nProgram=#@#PixelDeck.exe`nParameter=deck-menu widget 0 0 32 32 324 144 Clock Clock`nState=Hide`nOutputType=UTF8`nTimeout=-1`nUpdateDivider=-1`n"
@@ -135,8 +135,8 @@ MouseActionCursor=1
 }
 function Module-Header([string]$name,[string]$title,[int]$height,[bool]$controls=$false,[int]$update=1000,[string]$hint='') {
     $extraVariables=''
-    $heightOption=if($name -in @('Audio','Services','NowPlaying')){''}else{"SkinHeight=$height"}
-    $dynamic=if($name -in @('Audio','Services','NowPlaying')){1}else{0}
+    $heightOption=if($name -in @('Audio','Services','NowPlaying','TextFiles','Whisper')){''}else{"SkinHeight=$height"}
+    $dynamic=if($name -in @('Audio','Services','NowPlaying','TextFiles','Whisper')){1}else{0}
     $start=@"
 [Rainmeter]
 Update=$update
@@ -748,8 +748,9 @@ Save-Skin (Join-Path $root 'Tooltip\Tooltip.ini') $tip
 # definitions still produce independent skins for pop-outs.
 . (Join-Path $PSScriptRoot 'Generate-System.ps1')
 . (Join-Path $PSScriptRoot 'Generate-TextFiles.ps1')
+. (Join-Path $PSScriptRoot 'Generate-Whisper.ps1')
 . (Join-Path $PSScriptRoot 'Generate-Visualizer.ps1')
-$moduleNames=@('Discord','Audio','Services','Actions','Clock','Weather','NowPlaying','ScreenModes','System','TextFiles')
+$moduleNames=@('Discord','Audio','Services','Actions','Clock','Weather','NowPlaying','ScreenModes','System','TextFiles','Whisper')
 $docked=[Text.StringBuilder]::new()
 $hints=[Text.StringBuilder]::new()
 foreach($name in $moduleNames) {
