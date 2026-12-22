@@ -137,6 +137,17 @@ namespace PixelDeck {
                     }finally{gate.ReleaseMutex();}
                 }
             }
+            if(rows==0){
+                Console.WriteLine("tabs|"+chosen);
+                foreach(string path in workspace.Paths){
+                    string stem=Path.GetFileNameWithoutExtension(path);
+                    DateTime instant;
+                    string label=DateTime.TryParseExact(stem,"yyyyMMdd-HHmmss-ffffff",System.Globalization.CultureInfo.InvariantCulture,System.Globalization.DateTimeStyles.None,out instant)
+                        ? instant.ToString("HH:mm")+" Voice" : Path.GetFileName(path);
+                    Console.WriteLine("tab|"+TextPreviewLiteral(label,80));
+                }
+                return;
+            }
             var lines=new string[0];string hint="OPEN A FILE OR START A NOTE";
             if(chosen>0){
                 try{
@@ -151,6 +162,8 @@ namespace PixelDeck {
             foreach(string line in lines.Skip(first).Take(TextPreviewLines))Console.WriteLine("line|"+TextPreviewLiteral(line,96));
         }
         static void TextFilesCommand(string[] args) {
+            if(args.Length==3 && args[1]=="tabs"){ViewText(int.Parse(args[2]),0,0);return;}
+            if(args.Length==3 && args[1]=="reader"){ReadInDock(int.Parse(args[2]));return;}
             if((args.Length==4||args.Length==5)&&args[1]=="view"){
                 ViewText(int.Parse(args[2]),int.Parse(args[3]),args.Length==5?Math.Min(64,Math.Max(1,int.Parse(args[4]))):9);return;
             }
@@ -197,7 +210,7 @@ namespace PixelDeck {
             readonly TabControl tabs=new TabControl{Dock=DockStyle.Fill,DrawMode=TabDrawMode.OwnerDrawFixed,SizeMode=TabSizeMode.Fixed,ItemSize=new Size(124,30)};
             readonly Label status=new Label{Dock=DockStyle.Bottom,Height=31,TextAlign=ContentAlignment.MiddleLeft,Padding=new Padding(10,0,8,0),AutoEllipsis=true};
             readonly DeckPalette palette=CurrentPalette();
-            Font textFont=new Font("Consolas",Math.Max(8,Math.Min(18,LayoutValue(DockLayout(),"TextFilesFont",10)+1)));
+            Font textFont=new Font("Consolas",Math.Max(5,Math.Min(18,LayoutValue(DockLayout(),"TextFilesFont",10)+1)));
             bool loading=true;
             Tab Active {get{return tabs.SelectedTab==null?null:(Tab)tabs.SelectedTab.Tag;}}
             internal TextEditor(TextWorkspace workspace,int selected,string action) {
@@ -227,7 +240,7 @@ namespace PixelDeck {
             }
             void Zoom(int delta){
                 Font old=textFont;
-                textFont=new Font("Consolas",Math.Max(8,Math.Min(24,old.Size+delta)));
+                textFont=new Font("Consolas",Math.Max(5,Math.Min(24,old.Size+delta)));
                 foreach(var tab in documents)tab.Input.Font=textFont;
                 old.Dispose();
             }

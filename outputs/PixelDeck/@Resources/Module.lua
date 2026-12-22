@@ -11,12 +11,13 @@ local visibilityStamp,windowVisible=-1,true
 local hovered,dragging,chromeVisible=false,false,nil
 local headingVisible
 local separator,lastOpacity
-local chromeIds={'PopToggle','PopHit','WidgetMenu','WidgetMenuHit','OutputMenu','OutputMenuHit','InputMenu','InputMenuHit','ServicesMenu','ServicesMenuHit','DiscordOpen','PlayerMode','PlayerModeHit','SpotifyIcon','SpotifyHit','VisualPrev','VisualPrevHit','VisualNext','VisualNextHit'}
+local readerHovered=false
+local chromeIds={'FontSizeLabel','PopToggle','PopHit','WidgetMenu','WidgetMenuHit','OutputMenu','OutputMenuHit','InputMenu','InputMenuHit','ServicesMenu','ServicesMenuHit','DiscordOpen','PlayerMode','PlayerModeHit','SpotifyIcon','SpotifyHit','VisualPrev','VisualPrevHit','VisualNext','VisualNextHit'}
 local function chrome()
     if separator then local state=suite.read();separator:Update(state.Separators,suite.height(name,state),hovered or dragging) end
-    local heading=hovered or dragging
+    local heading=hovered or readerHovered or dragging
     if heading~=headingVisible then headingVisible=heading;for _,id in ipairs({'ModuleTitle','InputHeading'}) do if SKIN:GetMeter(id) then SKIN:Bang('!CommandMeasure','FX',"Chrome('"..id.."',"..(heading and 1 or 0)..")") end end end
-    local visible=hovered or dragging
+    local visible=hovered or readerHovered or dragging
     if visible==chromeVisible then return end
     chromeVisible=visible
     if name=='TextFiles' or name=='Whisper' then
@@ -151,6 +152,7 @@ function WeatherCity(direction) if weather then weather:Refresh(direction) end e
 function WeatherManage() if weather then weather:Manage() end end
 function WeatherEdited() if weather then weather:Refresh() end end
 function WeatherHover(value) SKIN:Bang('!CommandMeasure','FX',"Scope('weather',"..tonumber(value)..",'CityPrev,CityPrevHit,CityNext,CityNextHit,CityAdd,CityAddHit')") end
+function ReaderHover(value) readerHovered=tonumber(value)==1;chrome() end
 function BodyHover(value) Chrome(value);if name=='Weather' then WeatherHover(value) end end
 function DockMenu() suite.widgetMenu(SKIN,name) end
 function FrameHover(value)
