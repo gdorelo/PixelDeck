@@ -3,6 +3,7 @@ local busy,pending,editing,running=false,true,false,false
 local selected,revision,beat,retry=0,os.time(),0,0
 local tabs={}
 local lastFrame,signal
+local saveRequest=0
 local function opt(id,key,value) skin:Bang('!SetOption',id,key,value) end
 local function text(id,value) opt(id,'Text',value or '') end
 local function visible(id,show) skin:Bang(show and '!ShowMeter' or '!HideMeter',id) end
@@ -14,7 +15,7 @@ local function publish()
         if dock>0 then x,y=skin:GetContentOffset() end
         local scale=tonumber(skin:GetVariable('SuiteScaleFactor','1')) or 1
         local function px(v) return math.floor(v*scale+.5) end
-        packet=table.concat({selected,px(x+11),px(y+98),px(302),px(height-122),px(font*165),revision,1},'|')
+        packet=table.concat({selected,px(x+11),px(y+98),px(302),px(height-122),px(font*165),revision,saveRequest},'|')
     end
     if packet~=lastFrame or (active and selected>0 and now>=beat) then
         local file=io.open(signal,'wb')
@@ -25,6 +26,15 @@ local function publish()
         running=true
         opt('TextReader','Parameter','text-files reader '..dock)
         skin:Bang('!UpdateMeasure','TextReader');skin:Bang('!CommandMeasure','TextReader','Run')
+    end
+end
+function EditStatus(value)
+    text('PreviewPosition',value~='' and value or selected>0 and selected..' / '..#tabs or '')
+    skin:Bang('!UpdateMeter','PreviewPosition');skin:Bang('!Redraw')
+end
+function SaveInline()
+    if running and not busy and not pending and selected>0 then
+        saveRequest=saveRequest+1;publish()
     end
 end
 function ReaderDone()
@@ -123,7 +133,7 @@ function Close(slot)
     if tabs[index] then Editor('close',index) end
 end
 function Editor(action,index)
-    if editing or (action~='open' and action~='edit' and action~='new' and action~='close') then return end
+    if editing or (action~='open' and action~='edit' and action~='create' and action~='close') then return end
     editing=true
     skin:Bang('!SetOption','TextEditor','Parameter','text-files editor '..action..' '..(index or selected))
     skin:Bang('!UpdateMeasure','TextEditor');skin:Bang('!CommandMeasure','TextEditor','Run')

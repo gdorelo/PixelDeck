@@ -15,6 +15,30 @@ namespace PixelDeck {
         Encoding encoding=new UTF8Encoding(false,true);
         string lineEnding="\r\n", originalHash;
 
+        internal string DraftPath {
+            get{
+                string key=Hash(Encoding.UTF8.GetBytes(Path.GetFullPath(PathName).ToUpperInvariant())).Replace('/','_').Replace('+','-');
+                return Path.Combine(Program.StateDir,"TextDrafts",key+".draft");
+            }
+        }
+        internal void StoreDraft(string value){
+            string path=DraftPath;
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            var bytes=Encoding.UTF8.GetBytes(originalHash+"\n"+value);
+            var protectedBytes=ProtectedData.Protect(bytes,Encoding.UTF8.GetBytes(path),DataProtectionScope.CurrentUser);
+            WriteAtomic(path,protectedBytes,File.Exists(path));
+        }
+        internal string RestoreDraft(out bool conflict){
+            string path=DraftPath;conflict=false;
+            if(!File.Exists(path))return Text;
+            var bytes=ProtectedData.Unprotect(File.ReadAllBytes(path),Encoding.UTF8.GetBytes(path),DataProtectionScope.CurrentUser);
+            string packet=Encoding.UTF8.GetString(bytes);
+            int split=packet.IndexOf('\n');
+            if(split<0)throw new IOException("Invalid draft.");
+            conflict=packet.Substring(0,split)!=originalHash;
+            if(conflict)originalHash=packet.Substring(0,split);
+            return packet.Substring(split+1);
+        }
         static string Hash(byte[] bytes) {
             using(var sha=SHA256.Create())return Convert.ToBase64String(sha.ComputeHash(bytes));
         }
@@ -167,7 +191,7 @@ namespace PixelDeck {
             if((args.Length==4||args.Length==5)&&args[1]=="view"){
                 ViewText(int.Parse(args[2]),int.Parse(args[3]),args.Length==5?Math.Min(64,Math.Max(1,int.Parse(args[4]))):9);return;
             }
-            if(args.Length!=4||args[1]!="editor"||!new[]{"open","new","edit","close"}.Contains(args[2]))throw new ArgumentException("Choose text view or text editor.");
+            if(args.Length!=4||args[1]!="editor"||!new[]{"open","new","edit","close","create"}.Contains(args[2]))throw new ArgumentException("Choose text view or text editor.");
             int selected=int.Parse(args[3]);
             using(var single=new Mutex(false,"Local\\PixelDeck-TextFiles")){
                 bool acquired;try{acquired=single.WaitOne(0);}catch(AbandonedMutexException){acquired=true;}
@@ -178,6 +202,19 @@ namespace PixelDeck {
                 }
                 try{using(var dpi=new WindowDpiScope()){
                     if(args[2]=="close"){ChangeTabs(ReadTextWorkspace(),selected,new string[0]);return;}
+                    if(args[2]=="create"){
+                        var state=ReadTextWorkspace();
+                        if(state.Paths.Length>=TextTabLimit){MessageBox.Show("Close a tab before creating another file.",TextEditorTitle);return;}
+                        using(var picker=new SaveFileDialog{Title="Create a new text file",FileName="Note.txt",DefaultExt="txt",Filter="Text file|*.txt|All files|*.*",InitialDirectory=Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)}){
+                            if(picker.ShowDialog()!=DialogResult.OK)return;
+                            if(File.Exists(picker.FileName)){MessageBox.Show("Use Open to edit an existing file.",TextEditorTitle);return;}
+                            try{TextDocument.WriteAtomic(picker.FileName,new byte[0],false);}
+                            catch(IOException error){MessageBox.Show(error.Message,TextEditorTitle);return;}
+                            catch(UnauthorizedAccessException error){MessageBox.Show(error.Message,TextEditorTitle);return;}
+                            ChangeTabs(state,0,new[]{picker.FileName});
+                        }
+                        return;
+                    }
                     if(args[2]=="open"){
                         var state=ReadTextWorkspace();
                         using(var picker=Picker(state))if(picker.ShowDialog()==DialogResult.OK)ChangeTabs(state,0,picker.FileNames);

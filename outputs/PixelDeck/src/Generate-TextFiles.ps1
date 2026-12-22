@@ -62,12 +62,12 @@ UpdateDivider=-1
 "@
 }
 $buttons=@(
-    @{Id='Smaller';Label='A-';X=230;W=32;Y=38;Action='Zoom(-1)';Tip='Smaller preview text'},
-    @{Id='Larger';Label='A+';X=284;W=32;Y=38;Action='Zoom(1)';Tip='Larger preview text'},
+    @{Id='Smaller';Label='A-';X=230;W=32;Y=38;Action='Zoom(-1)';Tip='Smaller text'},
+    @{Id='Larger';Label='A+';X=284;W=32;Y=38;Action='Zoom(1)';Tip='Larger text'},
     @{Id='OpenFile';Label='OPEN';X=10;W=52;Y=38;Action="Editor('open')";Tip='Open one or more text files'},
-    @{Id='NewFile';Label='NEW';X=64;W=42;Y=38;Action="Editor('new')";Tip='Start a new plain-text note'},
-    @{Id='EditFile';Label='EDIT';X=108;W=50;Y=38;Action="Editor('edit')";Tip='Open the selected file in the tabbed editor'},
-    @{Id='ReadAgain';Label='REFRESH';X=156;W=72;Y=38;Action='RefreshPreview()';Tip='Read the saved text and tab list again'},
+    @{Id='NewFile';Label='NEW';X=64;W=42;Y=38;Action="Editor('create')";Tip='Start a new plain-text note'},
+    @{Id='EditFile';Label='SAVE';X=106;W=50;Y=38;Action='SaveInline()';Tip='Save edits (Ctrl+S). Ctrl+Shift+S saves a copy.'},
+    @{Id='ReadAgain';Label='REFRESH';X=156;W=72;Y=38;Action='RefreshPreview()';Tip='Refresh tabs and keep drafts. Ctrl+Shift+R to discard edits.'},
     @{Id='TabPrev';Label='<';X=12;W=18;Y=70;Action='Step(-1)';Tip='Previous file'},
     @{Id='TabNext';Label='>';X=294;W=18;Y=70;Action='Step(1)';Tip='Next file'}
 )
@@ -102,7 +102,7 @@ Y=70
 Shape=Rectangle 0,0,20,26 | Fill Color 0,0,0,1 | StrokeWidth 0
 HoverTargets=CloseTab$i
 LeftMouseUpAction=[!CommandMeasure UI "Close($i)"]
-ToolTipText=Close tab without deleting the file
+ToolTipText=Close tab. Unsaved edits reopen with the file.
 Hidden=1
 
 "@
@@ -110,6 +110,6 @@ Hidden=1
 $ini+=Text-Meter 'PreviewHint' 'OPEN A FILE OR START A NOTE' 162 142 295 30 6.7 '5x5 Rounded' 'Center' 'FontColor=139,159,171,255'
 $ini+=Text-Meter 'FontSizeLabel' '8' 273 40 22 20 9 'Consolas' 'Center' "Hidden=1`nFontColor=142,239,194,255"
 $ini+=Text-Meter 'FileCaption' '' 14 305 122 19 8 'Consolas' 'Left' 'FontColor=139,159,171,255'
-$ini+=Text-Meter 'PreviewPosition' '' 306 305 90 19 8 'Consolas' 'Right' 'FontColor=139,159,171,255'
+$ini+=Text-Meter 'PreviewPosition' '' 306 305 108 19 7.5 'Consolas' 'Right' 'FontColor=139,159,171,255'
 $ini+=Add-HeightGrip 328
 Save-Module 'TextFiles' $ini

@@ -6,6 +6,8 @@ using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
+using System.Windows.Input;
+using System.Security.Cryptography;
 using System.Windows.Media;
 using System.Windows.Threading;
 
@@ -15,11 +17,13 @@ internal static partial class Program {
     sealed class ReaderSurface : Window {
         [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr hwnd,IntPtr after,int x,int y,int w,int h,uint flags);
         readonly TextBox body=new TextBox {
-            IsReadOnly=true,IsReadOnlyCaretVisible=true,IsUndoEnabled=false,AcceptsReturn=true,
-            TextWrapping=TextWrapping.Wrap,BorderThickness=new Thickness(0),Padding=new Thickness(3,2,9,4),
+            IsReadOnly=true,IsReadOnlyCaretVisible=true,UndoLimit=80,AcceptsReturn=true,AcceptsTab=true,
+            TextWrapping=TextWrapping.Wrap,BorderThickness=new Thickness(0),Padding=new Thickness(3,2,15,4),
             Background=Brushes.Transparent,FontFamily=new FontFamily("Consolas"),
             VerticalScrollBarVisibility=ScrollBarVisibility.Hidden,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled
         };
+        readonly Grid rail=new Grid {Width=14,HorizontalAlignment=HorizontalAlignment.Right,
+            Background=Brushes.Transparent,Cursor=Cursors.Hand};
         readonly Border thumb=new Border {Width=3,HorizontalAlignment=HorizontalAlignment.Right,
             VerticalAlignment=VerticalAlignment.Top,IsHitTestVisible=false,Opacity=.7};
         readonly DispatcherTimer pulse=new DispatcherTimer(),wheel=new DispatcherTimer();
@@ -31,7 +35,12 @@ internal static partial class Program {
         string shown,theme;
         int version=-1;
         double goal;
-        int framesLeft;
+        int framesLeft,action;
+        TextDocument document;
+        bool changing,dirty,confirming,conflict;
+        double grab;
+        string status;
+        readonly DispatcherTimer draftTimer=new DispatcherTimer {Interval=TimeSpan.FromMilliseconds(450)};
         DateTime checkedAt,themeAt,modified;
         System.Drawing.Rectangle previous;
         static SolidColorBrush Paint(string rgb,byte alpha) {
@@ -43,11 +52,30 @@ internal static partial class Program {
             WindowStyle=WindowStyle.None;ResizeMode=ResizeMode.NoResize;ShowActivated=false;
             AllowsTransparency=true;ShowInTaskbar=false;Background=new SolidColorBrush(Color.FromArgb(1,0,0,0));
             Title="Pixel Deck | Reader";Width=1;Height=1;
-            var grid=new Grid();grid.Children.Add(body);grid.Children.Add(thumb);Content=grid;
+            var grid=new Grid();grid.Children.Add(body);rail.Children.Add(thumb);grid.Children.Add(rail);Content=grid;
             TextOptions.SetTextFormattingMode(body,TextFormattingMode.Display);
             body.AddHandler(ScrollViewer.ScrollChangedEvent,new ScrollChangedEventHandler((s,e)=>UpdateThumb()));
             body.PreviewMouseDown+=(s,e)=>wheel.Stop();
             body.PreviewKeyDown+=(s,e)=>wheel.Stop();
+            Bind(Key.S,ModifierKeys.Control,()=>Save(false));
+            Bind(Key.S,ModifierKeys.Control|ModifierKeys.Shift,()=>Save(true));
+            Bind(Key.R,ModifierKeys.Control|ModifierKeys.Shift,Discard);
+            draftTimer.Tick+=(s,e)=>Checkpoint();
+            body.TextChanged+=(s,e)=>{
+                if(changing||document==null||body.IsReadOnly)return;
+                dirty=true;Status(conflict?"CHANGED ON DISK":"UNSAVED");
+                draftTimer.Stop();draftTimer.Start();
+            };
+            rail.MouseEnter+=(s,e)=>{thumb.Width=6;thumb.Opacity=1;};
+            rail.MouseLeave+=(s,e)=>{if(!rail.IsMouseCaptured)Slim();};
+            rail.LostMouseCapture+=(s,e)=>{if(!rail.IsMouseOver)Slim();};
+            rail.MouseLeftButtonDown+=(s,e)=>{
+                wheel.Stop();e.Handled=true;
+                rail.CaptureMouse();BeginSeek(e.GetPosition(rail).Y);
+            };
+            rail.MouseMove+=(s,e)=>{if(rail.IsMouseCaptured)Seek(e.GetPosition(rail).Y);};
+            rail.MouseLeftButtonUp+=(s,e)=>{if(rail.IsMouseCaptured)rail.ReleaseMouseCapture();};
+            Closing+=(s,e)=>Checkpoint();
             MouseEnter+=(s,e)=>Hover(1);MouseLeave+=(s,e)=>Hover(0);
             wheel.Interval=TimeSpan.FromMilliseconds(16);
             wheel.Tick+=(s,e)=>{
@@ -58,7 +86,7 @@ internal static partial class Program {
             };
             pulse.Interval=TimeSpan.FromMilliseconds(50);
             pulse.Tick+=(s,e)=>Sync();
-            Closed+=(s,e)=>{pulse.Stop();wheel.Stop();};
+            Closed+=(s,e)=>{pulse.Stop();wheel.Stop();draftTimer.Stop();};
             var interop=new WindowInteropHelper(this){Owner=host};
             hwnd=interop.EnsureHandle();
             HwndSource.FromHwnd(hwnd).AddHook(WheelMessage);
@@ -72,15 +100,89 @@ internal static partial class Program {
             return IntPtr.Zero;
         }
         void Hover(int value) {
+            if(host==IntPtr.Zero)return;
             try{GestureBatch(new[]{"!CommandMeasure "+measure+" "+Quote("ReaderHover("+value+")")+" "+Quote(config)});}
             catch(InvalidOperationException){}
         }
+        void Bind(Key key,ModifierKeys modifiers,Action run){
+            var command=new RoutedCommand();
+            body.CommandBindings.Add(new CommandBinding(command,(s,e)=>{e.Handled=true;run();}));
+            body.InputBindings.Add(new KeyBinding(command,key,modifiers));
+        }
+        void Discard(){
+            if(document==null||!dirty||confirming)return;
+            confirming=true;
+            try{
+                if(MessageBox.Show(this,"Discard unsaved edits and reload the file from disk?",TextEditorTitle,MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
+                File.Delete(document.DraftPath);dirty=false;
+                Document(frame[0],version);
+            }catch(IOException){Status("RESET FAILED");}
+            catch(UnauthorizedAccessException){Status("RESET FAILED");}
+            finally{confirming=false;}
+        }
+        void Slim(){thumb.Width=3;thumb.Opacity=.7;}
+        void BeginSeek(double y){
+            double top=thumb.Margin.Top;
+            grab=y>=top && y<=top+thumb.Height?y-top:thumb.Height/2;
+            Seek(y);
+        }
+        void Seek(double y){
+            double travel=rail.ActualHeight-thumb.Height;
+            if(travel<=0)return;
+            double position=Math.Max(0,Math.Min(1,(y-grab)/travel));
+            body.ScrollToVerticalOffset(position*Math.Max(0,body.ExtentHeight-body.ViewportHeight));
+        }
+        void Status(string value){
+            if(status==value||host==IntPtr.Zero)return;
+            status=value;
+            try{
+                GestureBatch(new[]{"!CommandMeasure "+(measure=="Module"?"UI":"TextFiles_UI")+" "+Quote("EditStatus('"+value+"')")+" "+Quote(config)});
+            }catch(InvalidOperationException){}
+        }
+        bool Checkpoint(){
+            draftTimer.Stop();
+            if(document==null||!dirty)return true;
+            try{
+                if(!conflict&&body.Text==document.Text){
+                    File.Delete(document.DraftPath);dirty=false;Status("");return true;
+                }
+                document.StoreDraft(body.Text);return true;
+            }catch(Exception ex){
+                if(!(ex is IOException||ex is UnauthorizedAccessException||ex is CryptographicException))throw;
+                Status("DRAFT FAILED");return false;
+            }
+        }
+        void Save(bool copy){
+            if(document==null||body.IsReadOnly||confirming)return;
+            confirming=true;
+            try{
+                if(copy){
+                    var picker=new Microsoft.Win32.SaveFileDialog{Title="Save a copy",FileName=Path.GetFileNameWithoutExtension(shown)+" copy.txt",DefaultExt=".txt",InitialDirectory=Path.GetDirectoryName(shown)};
+                    if(picker.ShowDialog(this)!=true)return;
+                    if(String.Equals(picker.FileName,shown,StringComparison.OrdinalIgnoreCase)||File.Exists(picker.FileName)){
+                        MessageBox.Show(this,"Choose a new name for the copy.",TextEditorTitle);return;
+                    }
+                    new TextDocument().Save(picker.FileName,body.Text);
+                    Status(dirty?"COPY SAVED *":"COPY SAVED");return;
+                }
+                if(dirty){
+                    document.Save(shown,body.Text);
+                    dirty=false;conflict=false;draftTimer.Stop();
+                    File.Delete(document.DraftPath);
+                }
+                Status("SAVED");
+            }catch(Exception ex){
+                if(!(ex is IOException||ex is UnauthorizedAccessException||ex is ArgumentException))throw;
+                Checkpoint();Status("SAVE FAILED");
+                MessageBox.Show(this,ex.Message+"\n\nCtrl+Shift+S saves a separate copy.",TextEditorTitle,MessageBoxButton.OK,MessageBoxImage.Warning);
+            }finally{confirming=false;}
+        }
         void UpdateThumb(){
             double h=body.ViewportHeight,extent=body.ExtentHeight;
-            if(h<=0||extent<=h+1){thumb.Visibility=Visibility.Hidden;return;}
-            thumb.Visibility=Visibility.Visible;
+            if(h<=0||extent<=h+1){rail.Visibility=Visibility.Hidden;return;}
+            rail.Visibility=Visibility.Visible;
             thumb.Height=Math.Min(h,Math.Max(16,h*h/extent));
-            thumb.Margin=new Thickness(0,(h-thumb.Height)*body.VerticalOffset/(extent-h),0,0);
+            thumb.Margin=new Thickness(0,(h-thumb.Height)*body.VerticalOffset/(extent-h),3,0);
         }
         void Scroll(int delta){
             if(!wheel.IsEnabled)goal=body.VerticalOffset;
@@ -92,17 +194,28 @@ internal static partial class Program {
             var file=state.Paths.ElementAtOrDefault(index-1);
             if(file==null){Close();return;}
             wheel.Stop();
+            if(!Checkpoint())return;
             if(shown!=null)offsets[shown]=body.VerticalOffset;
-            string value;
-            try{value=TextDocument.Read(file).Text;}
-            catch(IOException){value="Cannot read file. Refresh to retry.";}
-            catch(UnauthorizedAccessException){value="File access denied.";}
-            shown=file;version=revision;
-            body.Text=value.Length==0?"Empty file":value;
+            changing=true;
+            try{
+                shown=file;version=revision;document=null;dirty=false;conflict=false;
+                body.IsReadOnly=true;
+                var loaded=TextDocument.Read(file);
+                string value=loaded.RestoreDraft(out conflict);
+                body.Text=value;
+                body.IsUndoEnabled=false;body.IsUndoEnabled=true;
+                document=loaded;dirty=conflict||value!=loaded.Text;
+                body.IsReadOnly=false;
+                Status(conflict?"CHANGED ON DISK":dirty?"UNSAVED":"");
+            }catch(Exception ex){
+                if(!(ex is IOException||ex is UnauthorizedAccessException||ex is CryptographicException))throw;
+                body.Text="Cannot read file or draft. Refresh to retry.";Status("READ ONLY");
+            }finally{changing=false;}
             double y;offsets.TryGetValue(file,out y);
             body.UpdateLayout();body.ScrollToVerticalOffset(y);UpdateThumb();
         }
         void Sync(){
+            if(confirming)return;
             try{
                 if(!IsWindowVisible(host)){Close();return;}
                 var now=DateTime.UtcNow;
@@ -139,7 +252,12 @@ internal static partial class Program {
                         thumb.Background=Paint(palette.accent,255);theme=id;
                     }
                 }
-                if(version!=frame[6])Document(frame[0],frame[6]);
+                if(version!=frame[6]){
+                    action=frame[7];status=null;
+                    Document(frame[0],frame[6]);
+                }else if(action!=frame[7]){
+                    action=frame[7];Save(false);
+                }
                 pulse.Interval=TimeSpan.FromMilliseconds(GetAsyncKeyState(1)<0?16:75);
             }catch(IOException){}catch(FormatException){}catch(OverflowException){}catch(System.ComponentModel.Win32Exception){Close();}
         }
